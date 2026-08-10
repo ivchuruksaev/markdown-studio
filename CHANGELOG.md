@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — local preview
+## 0.2.0 — 2026-08-10
 
 - Added automatic local snapshots and named document checkpoints.
 - Added read-only snapshot viewing, native VS Code diff and guarded restore with a safety checkpoint.
