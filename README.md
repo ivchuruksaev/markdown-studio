@@ -19,6 +19,8 @@
   ·
   <a href="https://ivchuruksaev.github.io/petya-markdown-studio/">Explore the product page</a>
   ·
+  <a href="EXTENDING.md">Build your own features</a>
+  ·
   <a href="#русский-быстрый-старт">Русский быстрый старт</a>
 </p>
 
@@ -131,6 +133,15 @@ The extension deliberately uses a small, dependency-light architecture:
 
 Raw HTML is escaped, active URL schemes are blocked and pasted images are validated and capped at 12 MB.
 
+## Make it yours
+
+Petya Markdown Studio is designed to be extended without a framework or runtime dependency tree. The developer guide maps every extension point and includes working recipes for commands, toolbar actions, Markdown syntax, review rules, templates, settings, Activity Bar views, webview messages and version-history changes.
+
+- [Extending Petya Markdown Studio — English](EXTENDING.md)
+- [Как расширять Petya Markdown Studio — русский](EXTENDING.ru.md)
+
+Each recipe includes the files to change, the safety boundaries to keep and the tests to run before installing a personal `.vsix` or opening a pull request.
+
 ## Русский быстрый старт
 
 Petya Markdown Studio превращает VS Code в удобную среду для больших Markdown-документов: слева можно работать с исходником, справа видеть результат, а в режиме **Visual** — редактировать уже оформленный документ.
@@ -143,7 +154,7 @@ Petya Markdown Studio превращает VS Code в удобную среду 
 
 ## Contributing and security
 
-Feature ideas and focused pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Feature ideas and focused pull requests are welcome. Start with the [extension guide](EXTENDING.md) and [CONTRIBUTING.md](CONTRIBUTING.md); report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
