@@ -1,87 +1,128 @@
 <svg width="1400" height="560" viewBox="0 0 1400 560" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="70" y1="10" x2="1320" y2="590" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#11172E"/>
-      <stop offset=".52" stop-color="#263A8C"/>
-      <stop offset="1" stop-color="#536FE5"/>
+    <linearGradient id="bg" x1="32" y1="18" x2="1370" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0D142C"/>
+      <stop offset=".5" stop-color="#263C91"/>
+      <stop offset="1" stop-color="#607CF0"/>
     </linearGradient>
-    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#8CA2FF" stop-opacity=".52"/>
-      <stop offset="1" stop-color="#8CA2FF" stop-opacity="0"/>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#91A4FF"/>
+      <stop offset="1" stop-color="#637FF4"/>
     </linearGradient>
-    <filter id="shadow" x="390" y="56" width="960" height="502" filterUnits="userSpaceOnUse">
-      <feDropShadow dx="0" dy="28" stdDeviation="28" flood-color="#080C1C" flood-opacity=".48"/>
+    <linearGradient id="accentText" x1="64" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#AEBBFF"/>
+      <stop offset="1" stop-color="#7F97FF"/>
+    </linearGradient>
+    <filter id="windowShadow" x="388" y="12" width="1014" height="540" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#070B19" flood-opacity=".46"/>
     </filter>
-    <clipPath id="window"><rect x="424" y="74" width="890" height="440" rx="18"/></clipPath>
+    <clipPath id="windowClip"><rect x="438" y="52" width="916" height="456" rx="20"/></clipPath>
   </defs>
-  <rect width="1400" height="560" rx="26" fill="url(#bg)"/>
-  <circle cx="118" cy="-18" r="292" fill="url(#glow)"/>
-  <circle cx="1270" cy="530" r="300" fill="#8EA1FF" fill-opacity=".11"/>
-  <path d="M0 468C262 398 378 510 624 456C909 393 1104 342 1400 422V560H0V468Z" fill="#070B19" fill-opacity=".18"/>
 
-  <g transform="translate(72 82)">
-    <rect width="58" height="58" rx="15" fill="#7188FF"/>
-    <path d="M17 13h20l9 9v25H17V13Z" fill="white"/>
-    <path d="M37 13v9h9" fill="#DAE1FF"/>
-    <path d="M25 28v11m0 0-5-5m5 5 5-5M33 39h7" stroke="#4260D5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="1400" height="560" rx="28" fill="url(#bg)"/>
+  <circle cx="112" cy="-42" r="296" fill="#8FA2FF" fill-opacity=".1"/>
+  <circle cx="1328" cy="566" r="330" fill="#A9B5FF" fill-opacity=".1"/>
+  <path d="M0 460C180 414 318 450 454 474C690 516 1004 372 1400 432V560H0V460Z" fill="#070B19" fill-opacity=".17"/>
+
+  <g transform="translate(64 68)">
+    <rect width="54" height="54" rx="15" fill="url(#brand)"/>
+    <path d="M15 12h20l8 8v23H15V12Z" fill="white"/>
+    <path d="M35 12v8h8" fill="#DCE3FF"/>
+    <path d="M24 26v11m0 0-5-5m5 5 5-5M32 37h7" stroke="#4663D8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="70" y="22" fill="#C8D2FF" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4">PETYA</text>
+    <text x="70" y="42" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="17" font-weight="700">Markdown Studio</text>
   </g>
-  <text x="72" y="190" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="52" font-weight="720" letter-spacing="-1.6">Petya Markdown</text>
-  <text x="72" y="246" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="52" font-weight="720" letter-spacing="-1.6">Studio</text>
-  <text x="74" y="292" fill="#D8DFFF" font-family="Inter,Segoe UI,sans-serif" font-size="20">Write with source-level control.</text>
-  <text x="74" y="322" fill="#D8DFFF" font-family="Inter,Segoe UI,sans-serif" font-size="20">Edit with visual calm.</text>
-  <g transform="translate(72 364)">
-    <rect width="90" height="34" rx="17" fill="white" fill-opacity=".12" stroke="white" stroke-opacity=".18"/>
-    <text x="45" y="22" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="600">CODE</text>
-    <rect x="100" width="90" height="34" rx="17" fill="#7188FF"/>
-    <text x="145" y="22" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="600">SPLIT</text>
-    <rect x="200" width="90" height="34" rx="17" fill="white" fill-opacity=".12" stroke="white" stroke-opacity=".18"/>
-    <text x="245" y="22" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="600">VISUAL</text>
+
+  <text x="64" y="196" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="43" font-weight="750" letter-spacing="-1.3">Code precision.</text>
+  <text x="64" y="244" fill="url(#accentText)" font-family="Inter,Segoe UI,sans-serif" font-size="43" font-weight="750" letter-spacing="-1.3">Visual calm.</text>
+  <text x="66" y="286" fill="#DCE3FF" font-family="Inter,Segoe UI,sans-serif" font-size="17">One local-first document.</text>
+  <text x="66" y="311" fill="#DCE3FF" font-family="Inter,Segoe UI,sans-serif" font-size="17">Three ways to write in VS Code.</text>
+
+  <g transform="translate(64 347)">
+    <rect width="84" height="34" rx="17" fill="white" fill-opacity=".1" stroke="white" stroke-opacity=".18"/>
+    <text x="42" y="22" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="650">CODE</text>
+    <rect x="94" width="84" height="34" rx="17" fill="#7890FF"/>
+    <text x="136" y="22" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="650">SPLIT</text>
+    <rect x="188" width="84" height="34" rx="17" fill="white" fill-opacity=".1" stroke="white" stroke-opacity=".18"/>
+    <text x="230" y="22" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="650">VISUAL</text>
   </g>
-  <text x="74" y="452" fill="#AEBBFF" font-family="ui-monospace,SFMono-Regular,monospace" font-size="15">LOCAL-FIRST · OFFLINE MATH · PORTABLE EXPORT</text>
 
-  <g filter="url(#shadow)" clip-path="url(#window)">
-    <rect x="424" y="74" width="890" height="440" rx="18" fill="#F7F8FB"/>
-    <rect x="424" y="74" width="890" height="48" fill="#EEF0F5"/>
-    <circle cx="449" cy="98" r="5" fill="#FF6C69"/><circle cx="466" cy="98" r="5" fill="#FFCB55"/><circle cx="483" cy="98" r="5" fill="#69CF75"/>
-    <rect x="518" y="84" width="52" height="28" rx="7" fill="#FFFFFF"/><text x="544" y="102" text-anchor="middle" fill="#747C8B" font-family="Inter,sans-serif" font-size="10">Code</text>
-    <rect x="574" y="84" width="52" height="28" rx="7" fill="#526EE6"/><text x="600" y="102" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-size="10" font-weight="600">Split</text>
-    <rect x="630" y="84" width="52" height="28" rx="7" fill="#FFFFFF"/><text x="656" y="102" text-anchor="middle" fill="#747C8B" font-family="Inter,sans-serif" font-size="10">Visual</text>
-    <text x="710" y="102" fill="#2E3441" font-family="Inter,sans-serif" font-size="12" font-weight="700">B</text><text x="738" y="102" fill="#2E3441" font-family="Georgia,serif" font-size="13" font-style="italic">I</text>
-    <text x="765" y="103" fill="#2E3441" font-family="Inter,sans-serif" font-size="13">↗</text><text x="793" y="102" fill="#2E3441" font-family="Inter,sans-serif" font-size="13">☑</text><text x="823" y="102" fill="#2E3441" font-family="Inter,sans-serif" font-size="13">∑</text>
-    <rect x="1250" y="85" width="48" height="26" rx="6" fill="#526EE6"/><text x="1274" y="102" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-size="10" font-weight="600">Save</text>
+  <g font-family="ui-monospace,SFMono-Regular,monospace" font-size="12" font-weight="650" letter-spacing=".4">
+    <text x="66" y="431" fill="#B8C4FF">OFFLINE MATH · PRIVATE HISTORY</text>
+    <text x="66" y="458" fill="#B8C4FF">EDITORIAL REVIEW · PORTABLE EXPORT</text>
+  </g>
 
-    <rect x="424" y="122" width="142" height="374" fill="#EFF1F5"/>
-    <text x="442" y="150" fill="#7C8493" font-family="Inter,sans-serif" font-size="9" font-weight="700" letter-spacing="1">OUTLINE</text>
-    <text x="442" y="181" fill="#242936" font-family="Inter,sans-serif" font-size="12" font-weight="700">A calm place to write</text>
-    <text x="452" y="208" fill="#4E5664" font-family="Inter,sans-serif" font-size="11">One document</text>
-    <text x="452" y="233" fill="#4E5664" font-family="Inter,sans-serif" font-size="11">Math and tables</text>
-    <text x="452" y="258" fill="#4E5664" font-family="Inter,sans-serif" font-size="11">Ready to publish</text>
+  <g filter="url(#windowShadow)" clip-path="url(#windowClip)">
+    <rect x="438" y="52" width="916" height="456" rx="20" fill="#F7F8FB"/>
+    <rect x="438" y="52" width="916" height="50" fill="#EEF0F5"/>
+    <circle cx="462" cy="77" r="5" fill="#FF6C69"/><circle cx="479" cy="77" r="5" fill="#FFCB55"/><circle cx="496" cy="77" r="5" fill="#69CF75"/>
 
-    <rect x="566" y="122" width="306" height="374" fill="#FAFBFD"/>
-    <rect x="566" y="122" width="1" height="374" fill="#D9DDE5"/>
-    <g fill="#A3AAB7" font-family="ui-monospace,monospace" font-size="10" text-anchor="end">
-      <text x="594" y="156">1</text><text x="594" y="178">2</text><text x="594" y="200">3</text><text x="594" y="222">4</text><text x="594" y="244">5</text><text x="594" y="266">6</text><text x="594" y="288">7</text><text x="594" y="310">8</text><text x="594" y="332">9</text><text x="594" y="354">10</text><text x="594" y="376">11</text><text x="594" y="398">12</text>
+    <rect x="530" y="63" width="52" height="28" rx="7" fill="white"/>
+    <text x="556" y="81" text-anchor="middle" fill="#747C8B" font-family="Inter,Segoe UI,sans-serif" font-size="10">Code</text>
+    <rect x="586" y="63" width="52" height="28" rx="7" fill="#526EE6"/>
+    <text x="612" y="81" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="10" font-weight="650">Split</text>
+    <rect x="642" y="63" width="52" height="28" rx="7" fill="white"/>
+    <text x="668" y="81" text-anchor="middle" fill="#747C8B" font-family="Inter,Segoe UI,sans-serif" font-size="10">Visual</text>
+    <text x="722" y="81" fill="#2E3441" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="700">B</text>
+    <text x="749" y="81" fill="#2E3441" font-family="Georgia,serif" font-size="13" font-style="italic">I</text>
+    <text x="776" y="82" fill="#2E3441" font-family="Inter,Segoe UI,sans-serif" font-size="13">↗</text>
+    <text x="804" y="81" fill="#2E3441" font-family="Inter,Segoe UI,sans-serif" font-size="13">☑</text>
+    <text x="834" y="81" fill="#2E3441" font-family="Inter,Segoe UI,sans-serif" font-size="13">∑</text>
+    <rect x="1287" y="64" width="48" height="26" rx="6" fill="#526EE6"/>
+    <text x="1311" y="81" text-anchor="middle" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="10" font-weight="650">Save</text>
+
+    <rect x="438" y="102" width="136" height="386" fill="#EFF1F5"/>
+    <text x="456" y="132" fill="#7C8493" font-family="Inter,Segoe UI,sans-serif" font-size="9" font-weight="700" letter-spacing="1">OUTLINE</text>
+    <text x="456" y="164" fill="#242936" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700">Research notes</text>
+    <rect x="456" y="181" width="3" height="17" rx="2" fill="#526EE6"/>
+    <text x="468" y="194" fill="#303745" font-family="Inter,Segoe UI,sans-serif" font-size="10.5">One document</text>
+    <text x="468" y="220" fill="#505866" font-family="Inter,Segoe UI,sans-serif" font-size="10.5">Math and tables</text>
+    <text x="468" y="246" fill="#505866" font-family="Inter,Segoe UI,sans-serif" font-size="10.5">Ready to publish</text>
+
+    <rect x="574" y="102" width="310" height="386" fill="#FAFBFD"/>
+    <rect x="574" y="102" width="1" height="386" fill="#D9DDE5"/>
+    <g fill="#A3AAB7" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" text-anchor="end">
+      <text x="600" y="136">1</text><text x="600" y="157">2</text><text x="600" y="178">3</text><text x="600" y="199">4</text><text x="600" y="220">5</text><text x="600" y="241">6</text><text x="600" y="262">7</text><text x="600" y="283">8</text><text x="600" y="304">9</text><text x="600" y="325">10</text><text x="600" y="346">11</text><text x="600" y="367">12</text><text x="600" y="388">13</text><text x="600" y="409">14</text>
     </g>
-    <g fill="#303643" font-family="ui-monospace,SFMono-Regular,monospace" font-size="10.5">
-      <text x="610" y="156">---</text><text x="610" y="178"><tspan fill="#7656C8">title:</tspan> A calm place to write</text><text x="610" y="200">---</text>
-      <text x="610" y="244" font-weight="700"># Research notes</text><text x="610" y="288">Write with <tspan fill="#526EE6">**clarity**</tspan> and focus.</text>
-      <text x="610" y="332"><tspan fill="#526EE6">$$</tspan></text><text x="610" y="354">∫ e^{-x²} dx = √π</text><text x="610" y="376"><tspan fill="#526EE6">$$</tspan></text>
-      <text x="610" y="420">- [x] Draft</text><text x="610" y="442">- [ ] Review</text>
+    <g fill="#303643" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5">
+      <text x="616" y="136">---</text>
+      <text x="616" y="157"><tspan fill="#7656C8">title:</tspan> Research notes</text>
+      <text x="616" y="178">---</text>
+      <text x="616" y="220" font-weight="700"># Research notes</text>
+      <text x="616" y="262">Write with <tspan fill="#526EE6">**clarity**</tspan> and focus.</text>
+      <text x="616" y="304"><tspan fill="#526EE6">$$</tspan></text>
+      <text x="616" y="325">\int_{-\infty}^{\infty}</text>
+      <text x="616" y="346">e^{-x^2}\,dx = \sqrt{\pi}</text>
+      <text x="616" y="367"><tspan fill="#526EE6">$$</tspan></text>
+      <text x="616" y="409">- [x] Draft</text>
+      <text x="616" y="430">- [ ] Review</text>
     </g>
 
-    <rect x="872" y="122" width="442" height="374" fill="white"/>
-    <rect x="872" y="122" width="1" height="374" fill="#D9DDE5"/>
-    <text x="918" y="187" fill="#20242D" font-family="Inter,Segoe UI,sans-serif" font-size="31" font-weight="750" letter-spacing="-.8">Research notes</text>
-    <line x1="918" y1="207" x2="1267" y2="207" stroke="#E2E5EB"/>
-    <rect x="918" y="230" width="349" height="58" rx="8" fill="#EEF1FF" stroke="#DCE2FF"/>
-    <rect x="918" y="230" width="4" height="58" rx="2" fill="#526EE6"/>
-    <text x="935" y="251" fill="#526EE6" font-family="Inter,sans-serif" font-size="9" font-weight="700">NOTE</text>
-    <text x="935" y="271" fill="#3E4654" font-family="Georgia,serif" font-size="12">Code when you need precision. Edit visually when you want flow.</text>
-    <text x="918" y="327" fill="#20242D" font-family="Inter,sans-serif" font-size="20" font-weight="720">One document, three modes</text>
-    <text x="918" y="355" fill="#404754" font-family="Georgia,serif" font-size="13">Write with <tspan font-weight="700">clarity</tspan> and focus. Everything stays in sync.</text>
-    <text x="1092" y="414" text-anchor="middle" fill="#252A34" font-family="STIX Two Math,Georgia,serif" font-size="25">∫₋∞∞ e⁻ˣ² dx = √π</text>
-    <rect x="424" y="496" width="890" height="18" fill="#EEF0F5"/>
-    <circle cx="440" cy="505" r="3" fill="#46A96B"/><text x="450" y="508" fill="#747C8B" font-family="Inter,sans-serif" font-size="8">Synced</text>
-    <text x="1295" y="508" text-anchor="end" fill="#747C8B" font-family="Inter,sans-serif" font-size="8">87 words · 1 min read</text>
+    <rect x="884" y="102" width="470" height="386" fill="white"/>
+    <rect x="884" y="102" width="1" height="386" fill="#D9DDE5"/>
+    <text x="928" y="165" fill="#20242D" font-family="Inter,Segoe UI,sans-serif" font-size="30" font-weight="750" letter-spacing="-.7">Research notes</text>
+    <line x1="928" y1="184" x2="1310" y2="184" stroke="#E2E5EB"/>
+
+    <rect x="928" y="207" width="382" height="61" rx="9" fill="#EEF1FF" stroke="#DCE2FF"/>
+    <rect x="928" y="207" width="4" height="61" rx="2" fill="#526EE6"/>
+    <text x="946" y="229" fill="#526EE6" font-family="Inter,Segoe UI,sans-serif" font-size="9" font-weight="700">NOTE</text>
+    <text x="946" y="250" fill="#3E4654" font-family="Georgia,serif" font-size="12.5">Source control when you need it. Visual flow when you do not.</text>
+
+    <text x="928" y="310" fill="#20242D" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="720">One document, three modes</text>
+    <text x="928" y="338" fill="#404754" font-family="Georgia,serif" font-size="13">Write with clarity and focus. Everything stays in sync.</text>
+
+    <g fill="#252A34" font-family="STIX Two Math,Cambria Math,Georgia,serif">
+      <text x="1016" y="416" font-size="40">∫</text>
+      <text x="1043" y="388" font-size="13">∞</text>
+      <text x="1037" y="431" font-size="13">−∞</text>
+      <text x="1064" y="414" font-size="29" font-style="italic">e</text>
+      <text x="1081" y="391" font-size="13">−x²</text>
+      <text x="1112" y="414" font-size="27">dx = √π</text>
+    </g>
+
+    <rect x="438" y="488" width="916" height="20" fill="#EEF0F5"/>
+    <circle cx="455" cy="498" r="3" fill="#46A96B"/>
+    <text x="465" y="501" fill="#747C8B" font-family="Inter,Segoe UI,sans-serif" font-size="8">Synced</text>
+    <text x="1334" y="501" text-anchor="end" fill="#747C8B" font-family="Inter,Segoe UI,sans-serif" font-size="8">87 words · 1 min read · Review 94</text>
   </g>
 </svg>
