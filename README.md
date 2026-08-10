@@ -36,6 +36,8 @@ Markdown is wonderfully portable, but long documents often force a choice betwee
 
 - **One document, three modes.** Code, Split and Visual stay synchronized through VS Code's native editing model.
 - **An actual document project.** A dedicated Activity Bar view provides files, folders, assets, templates, rename, Trash-based delete and full-project search.
+- **Private document history.** Every save can become a local snapshot. Add named checkpoints, compare any version in VS Code's diff editor and restore safely without touching the Git repository.
+- **Editorial review built in.** A writing score and native diagnostics find broken local links, heading jumps, TODO markers, unfinished tasks, missing image descriptions, repeated words and difficult prose.
 - **Offline mathematics.** Bundled KaTeX renders `$inline$` and `$$ display $$` equations without a network request.
 - **Useful Markdown, not a toy subset.** Tables, task lists, footnotes, fenced code, front matter, GitHub alerts, links, images and `[TOC]` are supported.
 - **Paste images and keep writing.** Clipboard and dropped images are stored in `assets/`; the relative Markdown link is inserted automatically.
@@ -66,6 +68,9 @@ npm test
 | Return to Markdown source | `Markdown Studio: Open Source Editor` |
 | Insert a table | Toolbar `▦` · `⌘⌥T` / `Ctrl+Alt+T` in source |
 | Insert an equation | Toolbar `∑` · `Markdown Studio: Insert Math Equation` |
+| Create a named checkpoint | `Markdown Studio: Create Named Checkpoint` · `⌘⌥C` / `Ctrl+Alt+C` |
+| Review document quality | `Markdown Studio: Open Editorial Review` · `⌘⌥R` / `Ctrl+Alt+R` |
+| Compare or restore a version | **Document History** in the Markdown Studio Activity Bar |
 | Export portable HTML | `Markdown Studio: Export as HTML` |
 | Print or save PDF | Toolbar `⎙` · `Markdown Studio: Print / Save as PDF` |
 
@@ -106,12 +111,19 @@ Open [`examples/welcome.md`](examples/welcome.md) for a complete showcase.
 | `petyaMarkdown.project.exclude` | Hidden project directories | Git, VS Code and build folders |
 | `petyaMarkdown.assets.directory` | Pasted image directory | `assets` |
 | `petyaMarkdown.export.includeSourceMap` | Include source-line attributes in HTML | `false` |
+| `petyaMarkdown.history.enabled` | Capture private snapshots on save | `true` |
+| `petyaMarkdown.history.maxAutoSnapshots` | Automatic versions retained per document | `60` |
+| `petyaMarkdown.review.enabled` | Editorial diagnostics and writing score | `true` |
+| `petyaMarkdown.review.maxParagraphWords` | Long-paragraph threshold | `110` |
+| `petyaMarkdown.review.maxSentenceWords` | Long-sentence threshold | `34` |
 
 ## Architecture
 
 The extension deliberately uses a small, dependency-light architecture:
 
 - `src/extension.js` — VS Code commands, project/outline providers, custom editor, file synchronization and export.
+- `src/version-history.js` — private snapshots, named checkpoints, comparison and guarded restoration.
+- `src/document-intelligence.js` / `src/document-review.js` — testable writing analysis, link validation and VS Code diagnostics.
 - `media/markdown.js` — shared, XSS-safe Markdown renderer used by the webview and exporter.
 - `media/editor.js` — Code/Split/Visual client, Markdown serialization, formatting and image handling.
 - `media/katex/` — offline KaTeX runtime and fonts under its MIT license.
@@ -127,7 +139,7 @@ Petya Markdown Studio превращает VS Code в удобную среду 
 2. В VS Code выберите **Extensions: Install from VSIX…**.
 3. Откройте `.md`-файл и выполните **Markdown Studio: Open Visual Editor**.
 
-Файлы не отправляются во внешние сервисы. Для совместной работы можно использовать VS Code Live Share и обычный Git workflow.
+Файлы не отправляются во внешние сервисы. Панель **Document History** сохраняет локальные версии, позволяет сравнить их через VS Code Diff и безопасно восстановить текст. **Editorial Review** проверяет структуру, ссылки, TODO, задачи и читаемость. Для совместной работы по-прежнему можно использовать VS Code Live Share и обычный Git workflow.
 
 ## Contributing and security
 

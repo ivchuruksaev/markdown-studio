@@ -39,6 +39,7 @@
       <button type="button" data-action="math">∑</button><button type="button" data-action="table">▦</button>
     </div>
     <div class="topbar-spacer"></div>
+    <button type="button" class="icon-button" id="historyButton">◷</button>
     <button type="button" class="icon-button" id="outlineToggle">☰</button><button type="button" class="icon-button" id="focusToggle">⛶</button>
     <button type="button" class="icon-button" id="printButton">⎙</button><button type="button" class="primary-button" id="saveButton">Save</button>
   </header>
@@ -50,7 +51,7 @@
       <section class="visual-scroll" id="visualScroll"><article id="visualEditor" class="document"></article><div class="document-empty" id="emptyState"><strong>Start your document</strong><span>Type Markdown or use the formatting toolbar.</span></div></section>
     </main>
   </div>
-  <footer class="statusbar"><span class="sync-state" id="syncState"><i></i><span>Ready</span></span><span id="documentName">welcome.md</span><span class="status-spacer"></span><span id="cursorPosition">Ln 1, Col 1</span><span id="wordCount">0 words</span><span id="readingTime">0 min read</span></footer>
+  <footer class="statusbar"><span class="sync-state" id="syncState"><i></i><span>Ready</span></span><span id="documentName">welcome.md</span><span class="status-spacer"></span><span id="cursorPosition">Ln 1, Col 1</span><span id="wordCount">0 words</span><span id="readingTime">0 min read</span><button type="button" class="status-button" id="qualityScore">Review —</button></footer>
   <div class="toast" id="toast"></div>
   <script>
     window.__editorMessages = [];
@@ -66,6 +67,7 @@
             name: 'welcome.md',
             baseUri: `${location.origin}/examples/`,
             options: { typography: true, lineBreaks: true, debounce: 80 },
+            review: { score: 92, issues: 3, openTasks: 1 },
             text: `---\ntitle: Petya Markdown Studio\nstatus: Ready\n---\n\n# A calm place for Markdown\n\n> [!NOTE]\n> Code when you need precision. Edit visually when you want flow.\n\n## One document, three modes\n\nPetya keeps **source**, preview and visual editing in sync. Inline math $E = mc^2$ works offline.\n\n$$\n\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}\n$$\n\n| Workflow | Status |\n| :--- | ---: |\n| Live preview | Ready |\n| Visual editing | Ready |\n\n- [x] Write\n- [x] Preview\n- [ ] Publish\n\n## Focus on the document\n\nUse the outline to move through long documents and export a portable HTML file when it is ready.\n`
           }, '*'), 20);
         }

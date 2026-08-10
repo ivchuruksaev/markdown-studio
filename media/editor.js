@@ -15,6 +15,7 @@
   const syncState = document.getElementById('syncState');
   const wordCount = document.getElementById('wordCount');
   const readingTime = document.getElementById('readingTime');
+  const qualityScore = document.getElementById('qualityScore');
   const cursorPosition = document.getElementById('cursorPosition');
   const documentName = document.getElementById('documentName');
   const toast = document.getElementById('toast');
@@ -53,6 +54,20 @@
   function setSync(label, state) {
     syncState.querySelector('span').textContent = label;
     syncState.dataset.state = state || 'ready';
+  }
+
+  function updateReview(review) {
+    const score = Number(review?.score);
+    if (!Number.isFinite(score)) {
+      qualityScore.textContent = 'Review —';
+      qualityScore.dataset.grade = '';
+      return;
+    }
+    qualityScore.textContent = `Review ${score}`;
+    qualityScore.dataset.grade = score >= 95 ? 'ready' : score >= 75 ? 'review' : 'attention';
+    const issueCount = Number(review.issues) || 0;
+    const openTasks = Number(review.openTasks) || 0;
+    qualityScore.title = `${issueCount} editorial note${issueCount === 1 ? '' : 's'}${openTasks ? ` · ${openTasks} open task${openTasks === 1 ? '' : 's'}` : ''}`;
   }
 
   function updateLineNumbers() {
@@ -183,6 +198,7 @@
     debounceDelay = Number(message.options?.debounce) || debounceDelay;
     documentName.textContent = message.name || 'Markdown document';
     documentName.title = message.name || '';
+    updateReview(message.review);
     const changed = source.value !== message.text;
     currentText = message.text;
     if (changed) {
@@ -601,6 +617,8 @@
 
   document.getElementById('saveButton').addEventListener('click', () => vscode.postMessage({ type: 'save' }));
   document.getElementById('printButton').addEventListener('click', () => window.print());
+  document.getElementById('historyButton').addEventListener('click', () => vscode.postMessage({ type: 'openHistory' }));
+  qualityScore.addEventListener('click', () => vscode.postMessage({ type: 'openReview' }));
   document.getElementById('outlineToggle').addEventListener('click', () => {
     document.body.classList.toggle('outline-hidden');
     rememberState();

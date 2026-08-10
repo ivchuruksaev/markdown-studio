@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — local preview
+
+- Added automatic local snapshots and named document checkpoints.
+- Added read-only snapshot viewing, native VS Code diff and guarded restore with a safety checkpoint.
+- Added an Editorial Review view with a live writing score and Problems diagnostics.
+- Added checks for heading structure, TODO markers, open tasks, prose length, repeated words, image alternative text and broken local links.
+- Added review and history controls to the visual editor, editor title and Activity Bar.
+
 ## 0.1.0 — 2026-08-10
 
 - Added Code, Split and Visual document modes.

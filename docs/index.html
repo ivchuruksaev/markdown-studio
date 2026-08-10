@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11172e">
-  <meta name="description" content="Petya Markdown Studio brings an Overleaf-like Code, Split and Visual Markdown workflow to Visual Studio Code.">
+  <meta name="description" content="Petya Markdown Studio brings versioned Code, Split and Visual Markdown editing with editorial review to Visual Studio Code.">
   <meta property="og:title" content="Petya Markdown Studio">
-  <meta property="og:description" content="Source-level control. Visual editing calm. One local-first Markdown document.">
+  <meta property="og:description" content="Source-level control, visual calm, private version history and editorial review. One local-first Markdown document.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ivchuruksaev.github.io/petya-markdown-studio/">
   <meta property="og:image" content="https://ivchuruksaev.github.io/petya-markdown-studio/assets/social-preview.png">
@@ -40,7 +40,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> Markdown, without the mode tax</div>
         <h1>Write with control.<br><span>Edit with calm.</span></h1>
-        <p class="hero-lead">An Overleaf-like workspace for Markdown inside VS Code. Move from source to live preview to visual editing without moving your document anywhere.</p>
+        <p class="hero-lead">A versioned writing workspace for Markdown inside VS Code. Move from source to visual editing, review every draft and restore any save without moving your document anywhere.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="https://github.com/ivchuruksaev/petya-markdown-studio/releases/latest">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
@@ -54,7 +54,7 @@
         <div class="hero-proof" aria-label="Product properties">
           <span><i>✓</i> Local-first</span>
           <span><i>✓</i> Offline KaTeX</span>
-          <span><i>✓</i> No runtime dependencies</span>
+          <span><i>✓</i> Private version history</span>
         </div>
       </div>
 
@@ -113,15 +113,15 @@
             <div class="tasks"><span>☑ Draft the document</span><span>☐ Share for review</span></div>
           </div>
         </div>
-        <div class="window-status"><span><i></i> Ready</span><span>87 words</span><span>1 min read</span></div>
+        <div class="window-status"><span><i></i> Ready</span><span>87 words</span><span>1 min read</span><span class="review-pill">Review 94</span></div>
       </div>
     </section>
 
     <section class="trust-strip" aria-label="Core capabilities">
       <div><strong>3</strong><span>editing modes</span></div>
       <div><strong>0</strong><span>cloud uploads</span></div>
+      <div><strong>∞</strong><span>local checkpoints</span></div>
       <div><strong>1</strong><span>source of truth</span></div>
-      <div><strong>∞</strong><span>document length</span></div>
     </section>
 
     <section class="section workflow" id="workflow">
@@ -158,12 +158,17 @@
     <section class="section features" id="features">
       <div class="section-heading centered">
         <span class="kicker">Long-form, considered</span>
-        <h2>The useful parts of Overleaf.<br>The portability of Markdown.</h2>
+        <h2>The flow of Overleaf.<br>The revision confidence of Word.</h2>
       </div>
       <div class="feature-grid">
         <article class="feature feature-wide feature-project">
           <div class="feature-copy"><span class="feature-icon">⌘</span><h3>Your document is a project</h3><p>Files, folders, assets, templates, search, rename and Trash-safe deletion live in a dedicated Activity Bar workspace.</p></div>
           <div class="project-tree" aria-hidden="true"><span>▾ <b>Research project</b></span><span class="indent">▾ chapters</span><span class="indent-2 active">◈ introduction.md</span><span class="indent-2">◈ methods.md</span><span class="indent">▸ assets</span><span>◈ references.md</span></div>
+        </article>
+        <article class="feature feature-review"><span class="feature-icon">✓</span><h3>Review before you share</h3><p>A live writing score finds structure problems, unfinished tasks, difficult prose, missing image descriptions and broken local links.</p><div class="review-card"><strong>94</strong><span>Ready with 2 notes</span><i></i><i></i></div></article>
+        <article class="feature feature-wide feature-history">
+          <div class="feature-copy"><span class="feature-icon">◷</span><h3>Every save has a way back</h3><p>Automatic snapshots and named checkpoints stay private and local. Compare any draft in VS Code Diff, then restore it with a safety checkpoint.</p></div>
+          <div class="history-list" aria-hidden="true"><span><b>Milestone · final structure</b><small>Named checkpoint · now</small></span><span><b>Saved</b><small>Automatic · 18m</small></span><span><b>Saved</b><small>Automatic · 1h</small></span></div>
         </article>
         <article class="feature"><span class="feature-icon math-icon">∑</span><h3>Math works offline</h3><p>Bundled KaTeX renders inline and display equations with no CDN and no network dependency.</p><div class="feature-formula">E = mc²</div></article>
         <article class="feature"><span class="feature-icon">▧</span><h3>Paste the image</h3><p>Clipboard and dropped images are validated, saved in <code>assets/</code> and linked relatively.</p><div class="drop-zone">＋ Drop or paste</div></article>
@@ -180,7 +185,7 @@
         <span class="kicker">Expressive by default</span>
         <h2>Markdown that keeps up.</h2>
         <p>Tables, task lists, footnotes, front matter, GitHub alerts, fenced code, links, images and generated contents are designed into the editor.</p>
-        <ul><li>Safe rendering with active URL blocking</li><li>Clickable outline and source-line navigation</li><li>Word count, reading time and focus mode</li></ul>
+        <ul><li>Safe rendering with active URL blocking</li><li>Private checkpoints, diff and guarded restore</li><li>Editorial diagnostics, word count and focus mode</li></ul>
       </div>
       <div class="syntax-card" aria-label="Markdown syntax sample">
         <div class="syntax-tabs"><span class="active">document.md</span><span>Preview</span></div>

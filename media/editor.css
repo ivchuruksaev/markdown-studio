@@ -683,6 +683,30 @@ textarea:focus-visible,
   user-select: none;
 }
 
+.status-button {
+  height: 20px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--studio-muted);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.status-button:hover {
+  color: var(--studio-ink);
+  background: var(--studio-hover);
+}
+
+.status-button[data-grade="ready"] {
+  color: var(--vscode-testing-iconPassed, #42a66b);
+}
+
+.status-button[data-grade="attention"] {
+  color: var(--vscode-notificationsWarningIcon-foreground, #c58a00);
+}
+
 .sync-state {
   display: flex;
   align-items: center;
