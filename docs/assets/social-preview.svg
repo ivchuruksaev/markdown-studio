@@ -1,0 +1,22 @@
+<svg width="1280" height="640" viewBox="0 0 1280 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="b" x1="70" y1="0" x2="1200" y2="680" gradientUnits="userSpaceOnUse"><stop stop-color="#11172E"/><stop offset=".55" stop-color="#294194"/><stop offset="1" stop-color="#657FF0"/></linearGradient></defs>
+  <rect width="1280" height="640" fill="url(#b)"/>
+  <circle cx="1120" cy="120" r="260" fill="#A2B0FF" fill-opacity=".12"/><circle cx="120" cy="610" r="280" fill="#071027" fill-opacity=".2"/>
+  <rect x="96" y="102" width="90" height="90" rx="24" fill="#7188FF"/>
+  <path d="M120 121h36l16 16v38h-52v-54Z" fill="white"/><path d="M156 121v16h16" fill="#DDE4FF"/><path d="M136 145v18m0 0-8-8m8 8 8-8M148 163h14" stroke="#4260D5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="300" fill="white" font-family="Inter,Segoe UI,sans-serif" font-size="72" font-weight="760" letter-spacing="-2">Petya Markdown Studio</text>
+  <text x="100" y="370" fill="#D9E0FF" font-family="Inter,Segoe UI,sans-serif" font-size="30">Overleaf-like writing for Markdown in VS Code.</text>
+  <g transform="translate(100 430)">
+    <rect width="132" height="50" rx="25" fill="white" fill-opacity=".12" stroke="white" stroke-opacity=".18"/><text x="66" y="32" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-size="18" font-weight="650">CODE</text>
+    <rect x="146" width="132" height="50" rx="25" fill="#8297FF"/><text x="212" y="32" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-size="18" font-weight="650">SPLIT</text>
+    <rect x="292" width="132" height="50" rx="25" fill="white" fill-opacity=".12" stroke="white" stroke-opacity=".18"/><text x="358" y="32" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-size="18" font-weight="650">VISUAL</text>
+  </g>
+  <rect x="792" y="110" width="390" height="420" rx="24" fill="#FAFBFD" fill-opacity=".98"/>
+  <rect x="792" y="110" width="390" height="50" rx="24" fill="#EEF0F5"/><rect x="792" y="138" width="390" height="22" fill="#EEF0F5"/>
+  <circle cx="818" cy="135" r="6" fill="#FF6C69"/><circle cx="840" cy="135" r="6" fill="#FFCB55"/><circle cx="862" cy="135" r="6" fill="#69CF75"/>
+  <text x="836" y="222" fill="#20242D" font-family="Inter,sans-serif" font-size="34" font-weight="760">A calmer way</text><text x="836" y="260" fill="#20242D" font-family="Inter,sans-serif" font-size="34" font-weight="760">to write.</text>
+  <rect x="836" y="292" width="302" height="70" rx="10" fill="#EEF1FF"/><rect x="836" y="292" width="5" height="70" rx="3" fill="#526EE6"/>
+  <text x="856" y="320" fill="#526EE6" font-family="Inter,sans-serif" font-size="11" font-weight="700">NOTE</text><text x="856" y="344" fill="#404754" font-family="Georgia,serif" font-size="15">Source control. Visual flow.</text>
+  <text x="987" y="427" text-anchor="middle" fill="#252A34" font-family="Georgia,serif" font-size="29">∫₋∞∞ e⁻ˣ² dx = √π</text>
+  <text x="836" y="486" fill="#52606F" font-family="ui-monospace,monospace" font-size="14">LOCAL-FIRST · OFFLINE MATH</text>
+</svg>

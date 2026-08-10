@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../media/katex/katex.min.css">
+  <link rel="stylesheet" href="../media/editor.css">
+  <title>Petya Markdown Studio UI harness</title>
+  <style>
+    :root {
+      --vscode-editor-background: #f8f9fb;
+      --vscode-editor-foreground: #20242b;
+      --vscode-sideBar-background: #eef1f5;
+      --vscode-panel-border: #d6dae2;
+      --vscode-button-background: #4567dd;
+      --vscode-button-foreground: #fff;
+      --vscode-descriptionForeground: #697381;
+      --vscode-input-background: #fff;
+      --vscode-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --vscode-editor-font-family: "SFMono-Regular", Consolas, monospace;
+      --vscode-editor-font-size: 14px;
+    }
+  </style>
+</head>
+<body data-preview-only="false">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">P</span><span class="brand-name">MD Studio</span></div>
+    <div class="mode-switch" role="group" aria-label="Editor mode">
+      <button type="button" class="mode-button" data-mode="source">Code</button>
+      <button type="button" class="mode-button" data-mode="split">Split</button>
+      <button type="button" class="mode-button" data-mode="visual">Visual</button>
+    </div>
+    <div class="formatting" role="toolbar" aria-label="Formatting">
+      <button type="button" data-action="heading">H</button><button type="button" data-action="bold"><strong>B</strong></button>
+      <button type="button" data-action="italic"><em>I</em></button><button type="button" data-action="strike"><s>S</s></button>
+      <span class="toolbar-separator"></span><button type="button" data-action="link">↗</button><button type="button" data-action="image">▧</button>
+      <button type="button" data-action="unorderedList">☷</button><button type="button" data-action="task">☑</button>
+      <button type="button" data-action="quote">❝</button><button type="button" data-action="code">&lt;/&gt;</button>
+      <button type="button" data-action="math">∑</button><button type="button" data-action="table">▦</button>
+    </div>
+    <div class="topbar-spacer"></div>
+    <button type="button" class="icon-button" id="outlineToggle">☰</button><button type="button" class="icon-button" id="focusToggle">⛶</button>
+    <button type="button" class="icon-button" id="printButton">⎙</button><button type="button" class="primary-button" id="saveButton">Save</button>
+  </header>
+  <div class="app-shell">
+    <aside class="outline-panel" id="outlinePanel"><div class="outline-header"><span>Outline</span><button type="button" id="outlineClose">×</button></div><nav id="outline"></nav></aside>
+    <main class="editor-workspace" id="workspace">
+      <section class="source-pane" id="sourcePane"><pre class="line-numbers" id="lineNumbers">1</pre><textarea id="sourceEditor" aria-label="Markdown source editor"></textarea></section>
+      <div class="splitter" id="splitter"></div>
+      <section class="visual-scroll" id="visualScroll"><article id="visualEditor" class="document"></article><div class="document-empty" id="emptyState"><strong>Start your document</strong><span>Type Markdown or use the formatting toolbar.</span></div></section>
+    </main>
+  </div>
+  <footer class="statusbar"><span class="sync-state" id="syncState"><i></i><span>Ready</span></span><span id="documentName">welcome.md</span><span class="status-spacer"></span><span id="cursorPosition">Ln 1, Col 1</span><span id="wordCount">0 words</span><span id="readingTime">0 min read</span></footer>
+  <div class="toast" id="toast"></div>
+  <script>
+    window.__editorMessages = [];
+    window.acquireVsCodeApi = () => ({
+      getState: () => null,
+      setState: (state) => { window.__editorState = state; },
+      postMessage: (message) => {
+        window.__editorMessages.push(message);
+        if (message.type === 'ready') {
+          setTimeout(() => window.postMessage({
+            type: 'document',
+            version: 1,
+            name: 'welcome.md',
+            baseUri: `${location.origin}/examples/`,
+            options: { typography: true, lineBreaks: true, debounce: 80 },
+            text: `---\ntitle: Petya Markdown Studio\nstatus: Ready\n---\n\n# A calm place for Markdown\n\n> [!NOTE]\n> Code when you need precision. Edit visually when you want flow.\n\n## One document, three modes\n\nPetya keeps **source**, preview and visual editing in sync. Inline math $E = mc^2$ works offline.\n\n$$\n\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}\n$$\n\n| Workflow | Status |\n| :--- | ---: |\n| Live preview | Ready |\n| Visual editing | Ready |\n\n- [x] Write\n- [x] Preview\n- [ ] Publish\n\n## Focus on the document\n\nUse the outline to move through long documents and export a portable HTML file when it is ready.\n`
+          }, '*'), 20);
+        }
+      }
+    });
+  </script>
+  <script src="../media/markdown.js"></script>
+  <script src="../media/katex/katex.min.js"></script>
+  <script src="../media/editor.js"></script>
+</body>
+</html>

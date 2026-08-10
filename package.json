@@ -1,0 +1,325 @@
+{
+  "name": "petya-markdown-studio",
+  "displayName": "Petya Markdown Studio",
+  "description": "An Overleaf-like project, source, visual editor, live preview and export workflow for Markdown in VS Code.",
+  "version": "0.1.0",
+  "publisher": "petya-tools",
+  "license": "MIT",
+  "homepage": "https://ivchuruksaev.github.io/petya-markdown-studio/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ivchuruksaev/petya-markdown-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ivchuruksaev/petya-markdown-studio/issues"
+  },
+  "qna": "marketplace",
+  "icon": "media/extension-icon.png",
+  "galleryBanner": {
+    "color": "#354FC7",
+    "theme": "dark"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Formatters",
+    "Visualization"
+  ],
+  "keywords": [
+    "markdown",
+    "wysiwyg",
+    "preview",
+    "overleaf",
+    "editor",
+    "math",
+    "katex"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onCustomEditor:petyaMarkdown.visualEditor",
+    "onView:petyaMarkdown.project",
+    "onView:petyaMarkdown.outline"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/extension.js && node --check media/markdown.js && node --check media/editor.js",
+    "package": "npx @vscode/vsce package --no-dependencies"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "petyaMarkdown.openStudio",
+        "title": "Markdown Studio: Open Live Preview",
+        "category": "Petya Markdown",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "petyaMarkdown.openVisual",
+        "title": "Markdown Studio: Open Visual Editor",
+        "category": "Petya Markdown",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "petyaMarkdown.openSource",
+        "title": "Markdown Studio: Open Source Editor",
+        "category": "Petya Markdown",
+        "icon": "$(code)"
+      },
+      {
+        "command": "petyaMarkdown.exportHtml",
+        "title": "Markdown Studio: Export as HTML",
+        "category": "Petya Markdown",
+        "icon": "$(export)"
+      },
+      {
+        "command": "petyaMarkdown.printDocument",
+        "title": "Markdown Studio: Print / Save as PDF",
+        "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.createDocument",
+        "title": "New Markdown Document",
+        "category": "Petya Markdown",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "petyaMarkdown.createFolder",
+        "title": "New Folder",
+        "category": "Petya Markdown",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "petyaMarkdown.renameItem",
+        "title": "Rename",
+        "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.deleteItem",
+        "title": "Move to Trash",
+        "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.refreshProject",
+        "title": "Refresh Markdown Project",
+        "category": "Petya Markdown",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "petyaMarkdown.searchProject",
+        "title": "Search Markdown Project",
+        "category": "Petya Markdown",
+        "icon": "$(search)"
+      },
+      {
+        "command": "petyaMarkdown.insertTable",
+        "title": "Insert Markdown Table",
+        "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.insertEquation",
+        "title": "Insert Math Equation",
+        "category": "Petya Markdown"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "petyaMarkdown.visualEditor",
+        "displayName": "Petya Visual Markdown",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "petyaMarkdown",
+          "title": "Markdown Studio",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "petyaMarkdown": [
+        {
+          "id": "petyaMarkdown.project",
+          "name": "DOCUMENT PROJECT"
+        },
+        {
+          "id": "petyaMarkdown.outline",
+          "name": "DOCUMENT OUTLINE"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "petyaMarkdown.project",
+        "contents": "Open a folder to use it as a Markdown project.\n[Open Folder](command:vscode.openFolder)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "petyaMarkdown.openStudio",
+          "when": "resourceLangId == markdown && activeCustomEditorId != petyaMarkdown.visualEditor",
+          "group": "navigation@10"
+        },
+        {
+          "command": "petyaMarkdown.openVisual",
+          "when": "resourceLangId == markdown && activeCustomEditorId != petyaMarkdown.visualEditor",
+          "group": "navigation@11"
+        },
+        {
+          "command": "petyaMarkdown.openSource",
+          "when": "activeCustomEditorId == petyaMarkdown.visualEditor",
+          "group": "navigation@11"
+        },
+        {
+          "command": "petyaMarkdown.exportHtml",
+          "when": "resourceLangId == markdown",
+          "group": "navigation@20"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "petyaMarkdown.createDocument",
+          "when": "view == petyaMarkdown.project",
+          "group": "navigation@1"
+        },
+        {
+          "command": "petyaMarkdown.createFolder",
+          "when": "view == petyaMarkdown.project",
+          "group": "navigation@2"
+        },
+        {
+          "command": "petyaMarkdown.searchProject",
+          "when": "view == petyaMarkdown.project",
+          "group": "navigation@3"
+        },
+        {
+          "command": "petyaMarkdown.refreshProject",
+          "when": "view == petyaMarkdown.project",
+          "group": "navigation@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "petyaMarkdown.openStudio",
+          "when": "view == petyaMarkdown.project && viewItem == markdownFile",
+          "group": "inline@1"
+        },
+        {
+          "command": "petyaMarkdown.openVisual",
+          "when": "view == petyaMarkdown.project && viewItem == markdownFile",
+          "group": "inline@2"
+        },
+        {
+          "command": "petyaMarkdown.createDocument",
+          "when": "view == petyaMarkdown.project && (viewItem == folder || viewItem == projectRoot)",
+          "group": "1_new@1"
+        },
+        {
+          "command": "petyaMarkdown.createFolder",
+          "when": "view == petyaMarkdown.project && (viewItem == folder || viewItem == projectRoot)",
+          "group": "1_new@2"
+        },
+        {
+          "command": "petyaMarkdown.renameItem",
+          "when": "view == petyaMarkdown.project && viewItem != projectRoot",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "petyaMarkdown.deleteItem",
+          "when": "view == petyaMarkdown.project && viewItem != projectRoot",
+          "group": "2_edit@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "petyaMarkdown.openStudio",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "petyaMarkdown.openVisual",
+        "key": "ctrl+alt+v",
+        "mac": "cmd+alt+v",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "petyaMarkdown.insertTable",
+        "key": "ctrl+alt+t",
+        "mac": "cmd+alt+t",
+        "when": "editorLangId == markdown"
+      }
+    ],
+    "configuration": {
+      "title": "Petya Markdown Studio",
+      "properties": {
+        "petyaMarkdown.preview.typography": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use typographic quotation marks and dashes in rendered documents."
+        },
+        "petyaMarkdown.preview.lineBreaks": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render single line breaks inside paragraphs."
+        },
+        "petyaMarkdown.visual.debounce": {
+          "type": "number",
+          "default": 220,
+          "minimum": 80,
+          "maximum": 2000,
+          "description": "Delay in milliseconds before visual changes are written to the Markdown document."
+        },
+        "petyaMarkdown.project.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".git",
+            ".vscode",
+            "node_modules",
+            "dist",
+            "out"
+          ],
+          "description": "Directory names hidden from the Markdown project tree."
+        },
+        "petyaMarkdown.assets.directory": {
+          "type": "string",
+          "default": "assets",
+          "description": "Directory, relative to the current document, used for pasted images."
+        },
+        "petyaMarkdown.export.includeSourceMap": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add source-line attributes to exported HTML."
+        }
+      }
+    }
+  }
+}

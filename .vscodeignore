@@ -1,0 +1,13 @@
+.git/**
+.gitignore
+.github/**
+.vscode/**
+docs/**
+tests/**
+examples/**
+*.vsix
+npm-debug.log*
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+ROADMAP.md
+SECURITY.md
