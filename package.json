@@ -1,8 +1,8 @@
 {
   "name": "petya-markdown-studio",
   "displayName": "Petya Markdown Studio",
-  "description": "An Overleaf-like project, source, visual editor, live preview and export workflow for Markdown in VS Code.",
-  "version": "0.1.0",
+  "description": "A versioned Code, Split and Visual writing studio with live preview, editorial review and export for Markdown in VS Code.",
+  "version": "0.2.0",
   "publisher": "petya-tools",
   "license": "MIT",
   "homepage": "https://ivchuruksaev.github.io/petya-markdown-studio/",
@@ -45,18 +45,22 @@
     "overleaf",
     "editor",
     "math",
-    "katex"
+    "katex",
+    "version history",
+    "writing"
   ],
   "main": "./src/extension.js",
   "activationEvents": [
     "onLanguage:markdown",
     "onCustomEditor:petyaMarkdown.visualEditor",
     "onView:petyaMarkdown.project",
-    "onView:petyaMarkdown.outline"
+    "onView:petyaMarkdown.outline",
+    "onView:petyaMarkdown.history",
+    "onView:petyaMarkdown.review"
   ],
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/extension.js && node --check media/markdown.js && node --check media/editor.js",
+    "check": "node --check src/extension.js && node --check src/document-intelligence.js && node --check src/document-review.js && node --check src/version-history.js && node --check media/markdown.js && node --check media/editor.js",
     "package": "npx @vscode/vsce package --no-dependencies"
   },
   "contributes": {
@@ -133,6 +137,54 @@
         "command": "petyaMarkdown.insertEquation",
         "title": "Insert Math Equation",
         "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.history.open",
+        "title": "Open Document History",
+        "category": "Petya Markdown",
+        "icon": "$(history)"
+      },
+      {
+        "command": "petyaMarkdown.history.createCheckpoint",
+        "title": "Create Named Checkpoint",
+        "category": "Petya Markdown",
+        "icon": "$(bookmark)"
+      },
+      {
+        "command": "petyaMarkdown.history.compare",
+        "title": "Compare Snapshot with Current",
+        "category": "Petya Markdown",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "petyaMarkdown.history.openSnapshot",
+        "title": "Open Read-only Snapshot",
+        "category": "Petya Markdown",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "petyaMarkdown.history.restore",
+        "title": "Restore This Snapshot",
+        "category": "Petya Markdown",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "petyaMarkdown.history.refresh",
+        "title": "Refresh Document History",
+        "category": "Petya Markdown",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "petyaMarkdown.review.open",
+        "title": "Open Editorial Review",
+        "category": "Petya Markdown",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "petyaMarkdown.review.refresh",
+        "title": "Refresh Editorial Review",
+        "category": "Petya Markdown",
+        "icon": "$(refresh)"
       }
     ],
     "customEditors": [
@@ -168,6 +220,14 @@
         {
           "id": "petyaMarkdown.outline",
           "name": "DOCUMENT OUTLINE"
+        },
+        {
+          "id": "petyaMarkdown.history",
+          "name": "DOCUMENT HISTORY"
+        },
+        {
+          "id": "petyaMarkdown.review",
+          "name": "EDITORIAL REVIEW"
         }
       ]
     },
@@ -198,6 +258,16 @@
           "command": "petyaMarkdown.exportHtml",
           "when": "resourceLangId == markdown",
           "group": "navigation@20"
+        },
+        {
+          "command": "petyaMarkdown.history.createCheckpoint",
+          "when": "resourceLangId == markdown",
+          "group": "navigation@18"
+        },
+        {
+          "command": "petyaMarkdown.review.open",
+          "when": "resourceLangId == markdown",
+          "group": "navigation@19"
         }
       ],
       "view/title": [
@@ -220,6 +290,21 @@
           "command": "petyaMarkdown.refreshProject",
           "when": "view == petyaMarkdown.project",
           "group": "navigation@4"
+        },
+        {
+          "command": "petyaMarkdown.history.createCheckpoint",
+          "when": "view == petyaMarkdown.history",
+          "group": "navigation@1"
+        },
+        {
+          "command": "petyaMarkdown.history.refresh",
+          "when": "view == petyaMarkdown.history",
+          "group": "navigation@2"
+        },
+        {
+          "command": "petyaMarkdown.review.refresh",
+          "when": "view == petyaMarkdown.review",
+          "group": "navigation@1"
         }
       ],
       "view/item/context": [
@@ -252,6 +337,21 @@
           "command": "petyaMarkdown.deleteItem",
           "when": "view == petyaMarkdown.project && viewItem != projectRoot",
           "group": "2_edit@2"
+        },
+        {
+          "command": "petyaMarkdown.history.compare",
+          "when": "view == petyaMarkdown.history && viewItem == historySnapshot",
+          "group": "inline@1"
+        },
+        {
+          "command": "petyaMarkdown.history.openSnapshot",
+          "when": "view == petyaMarkdown.history && viewItem == historySnapshot",
+          "group": "1_open@1"
+        },
+        {
+          "command": "petyaMarkdown.history.restore",
+          "when": "view == petyaMarkdown.history && viewItem == historySnapshot",
+          "group": "2_restore@1"
         }
       ]
     },
@@ -272,6 +372,18 @@
         "command": "petyaMarkdown.insertTable",
         "key": "ctrl+alt+t",
         "mac": "cmd+alt+t",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "petyaMarkdown.history.createCheckpoint",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorLangId == markdown"
+      },
+      {
+        "command": "petyaMarkdown.review.open",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
         "when": "editorLangId == markdown"
       }
     ],
@@ -318,6 +430,37 @@
           "type": "boolean",
           "default": false,
           "description": "Add source-line attributes to exported HTML."
+        },
+        "petyaMarkdown.history.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep private local snapshots of Markdown documents when they are saved."
+        },
+        "petyaMarkdown.history.maxAutoSnapshots": {
+          "type": "number",
+          "default": 60,
+          "minimum": 5,
+          "maximum": 500,
+          "description": "Maximum automatic snapshots retained per document. Named checkpoints are always retained."
+        },
+        "petyaMarkdown.review.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show document structure, clarity, task, accessibility and local-link diagnostics."
+        },
+        "petyaMarkdown.review.maxParagraphWords": {
+          "type": "number",
+          "default": 110,
+          "minimum": 30,
+          "maximum": 500,
+          "description": "Paragraph length that triggers an editorial review note."
+        },
+        "petyaMarkdown.review.maxSentenceWords": {
+          "type": "number",
+          "default": 34,
+          "minimum": 15,
+          "maximum": 120,
+          "description": "Sentence length that triggers an editorial review note."
         }
       }
     }

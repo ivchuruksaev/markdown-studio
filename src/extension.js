@@ -4,6 +4,9 @@ const vscode = require('vscode');
 const path = require('path');
 const crypto = require('crypto');
 const markdown = require('../media/markdown');
+const { analyzeDocument } = require('./document-intelligence');
+const { DocumentReviewService } = require('./document-review');
+const { VersionHistoryService, HISTORY_SCHEME } = require('./version-history');
 
 const VISUAL_EDITOR_TYPE = 'petyaMarkdown.visualEditor';
 const MARKDOWN_EXTENSIONS = new Set(['.md', '.markdown', '.mdown', '.mkdn']);
@@ -219,6 +222,7 @@ function getWebviewHtml(webview, context, document, previewOnly) {
       <button type="button" data-action="table" title="Table">▦</button>
     </div>
     <div class="topbar-spacer"></div>
+    <button type="button" class="icon-button" id="historyButton" title="Open document history" aria-label="Open document history">◷</button>
     <button type="button" class="icon-button" id="outlineToggle" title="Toggle document outline" aria-label="Toggle outline">☰</button>
     <button type="button" class="icon-button" id="focusToggle" title="Focus mode" aria-label="Focus mode">⛶</button>
     <button type="button" class="icon-button" id="printButton" title="Print or save as PDF" aria-label="Print">⎙</button>
@@ -248,6 +252,7 @@ function getWebviewHtml(webview, context, document, previewOnly) {
     <span id="cursorPosition">Ln 1, Col 1</span>
     <span id="wordCount">0 words</span>
     <span id="readingTime">0 min read</span>
+    <button type="button" class="status-button" id="qualityScore" title="Open editorial review">Review —</button>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script nonce="${scriptNonce}" src="${markdownScript}"></script>
@@ -260,6 +265,10 @@ function getWebviewHtml(webview, context, document, previewOnly) {
 function documentMessage(document, webview) {
   const configuration = vscode.workspace.getConfiguration('petyaMarkdown', document.uri);
   const directoryUri = webview.asWebviewUri(asDirectoryUri(document.uri)).toString().replace(/\/?$/, '/');
+  const review = analyzeDocument(document.getText(), {
+    maxParagraphWords: configuration.get('review.maxParagraphWords', 110),
+    maxSentenceWords: configuration.get('review.maxSentenceWords', 34)
+  });
   return {
     type: 'document',
     text: document.getText(),
@@ -267,6 +276,11 @@ function documentMessage(document, webview) {
     name: path.basename(document.uri.fsPath),
     uri: document.uri.toString(),
     baseUri: directoryUri,
+    review: {
+      score: review.score,
+      issues: review.issues.length,
+      openTasks: review.metrics.openTasks
+    },
     options: {
       typography: configuration.get('preview.typography', true),
       lineBreaks: configuration.get('preview.lineBreaks', true),
@@ -395,15 +409,25 @@ async function handleWebviewMessage(context, document, webview, message, readOnl
     case 'exportHtml':
       await exportDocument(document.uri);
       break;
+    case 'openHistory':
+      mostRecentMarkdownUri = document.uri;
+      await vscode.commands.executeCommand('petyaMarkdown.history.open');
+      break;
+    case 'openReview':
+      mostRecentMarkdownUri = document.uri;
+      await vscode.commands.executeCommand('petyaMarkdown.review.open');
+      break;
     default:
       break;
   }
 }
 
 class VisualMarkdownProvider {
-  constructor(context, outlineProvider, exportDocument) {
+  constructor(context, outlineProvider, reviewService, historyService, exportDocument) {
     this.context = context;
     this.outlineProvider = outlineProvider;
+    this.reviewService = reviewService;
+    this.historyService = historyService;
     this.exportDocument = exportDocument;
     this.panels = new Map();
 
@@ -422,6 +446,8 @@ class VisualMarkdownProvider {
   async resolveCustomTextEditor(document, webviewPanel) {
     mostRecentMarkdownUri = document.uri;
     this.outlineProvider.setDocument(document);
+    this.reviewService.setDocument(document);
+    this.historyService.setActiveDocument(document);
     const key = document.uri.toString();
     const panels = this.panels.get(key) || new Set();
     panels.add(webviewPanel);
@@ -448,9 +474,11 @@ class VisualMarkdownProvider {
 }
 
 class PreviewManager {
-  constructor(context, outlineProvider, exportDocument) {
+  constructor(context, outlineProvider, reviewService, historyService, exportDocument) {
     this.context = context;
     this.outlineProvider = outlineProvider;
+    this.reviewService = reviewService;
+    this.historyService = historyService;
     this.exportDocument = exportDocument;
     this.previews = new Map();
 
@@ -468,6 +496,8 @@ class PreviewManager {
     const document = await vscode.workspace.openTextDocument(uri);
     mostRecentMarkdownUri = document.uri;
     this.outlineProvider.setDocument(document);
+    this.reviewService.setDocument(document);
+    this.historyService.setActiveDocument(document);
     const key = uri.toString();
     const existing = this.previews.get(key);
     if (existing) {
@@ -720,9 +750,14 @@ async function insertSnippet(snippet) {
 function activate(context) {
   const projectProvider = new MarkdownProjectProvider();
   const outlineProvider = new MarkdownOutlineProvider();
+  const reviewService = new DocumentReviewService(context);
+  const historyService = new VersionHistoryService(context);
   context.subscriptions.push(
     vscode.window.registerTreeDataProvider('petyaMarkdown.project', projectProvider),
-    vscode.window.registerTreeDataProvider('petyaMarkdown.outline', outlineProvider)
+    vscode.window.registerTreeDataProvider('petyaMarkdown.outline', outlineProvider),
+    vscode.window.registerTreeDataProvider('petyaMarkdown.review', reviewService),
+    vscode.window.registerTreeDataProvider('petyaMarkdown.history', historyService),
+    vscode.workspace.registerTextDocumentContentProvider(HISTORY_SCHEME, historyService)
   );
 
   let cachedKatexCss;
@@ -760,8 +795,8 @@ function activate(context) {
     if (action === 'Reveal') await vscode.commands.executeCommand('revealFileInOS', destination);
   };
 
-  const previewManager = new PreviewManager(context, outlineProvider, exportDocument);
-  const visualProvider = new VisualMarkdownProvider(context, outlineProvider, exportDocument);
+  const previewManager = new PreviewManager(context, outlineProvider, reviewService, historyService, exportDocument);
+  const visualProvider = new VisualMarkdownProvider(context, outlineProvider, reviewService, historyService, exportDocument);
   context.subscriptions.push(vscode.window.registerCustomEditorProvider(VISUAL_EDITOR_TYPE, visualProvider, {
     webviewOptions: { retainContextWhenHidden: true },
     supportsMultipleEditorsPerDocument: true
@@ -801,6 +836,38 @@ function activate(context) {
   command('petyaMarkdown.revealLine', revealLine);
   command('petyaMarkdown.insertTable', () => insertSnippet('| ${1:Column 1} | ${2:Column 2} |\n| --- | --- |\n| ${3:Value 1} | ${4:Value 2} |'));
   command('petyaMarkdown.insertEquation', () => insertSnippet('$$\n${1:E = mc^2}\n$$'));
+  command('petyaMarkdown.history.open', async () => {
+    const uri = currentMarkdownUri();
+    if (!uri) return vscode.window.showInformationMessage('Open a Markdown document first.');
+    const document = await vscode.workspace.openTextDocument(uri);
+    historyService.setActiveDocument(document);
+    await vscode.commands.executeCommand('petyaMarkdown.history.focus');
+  });
+  command('petyaMarkdown.history.createCheckpoint', async () => {
+    const uri = currentMarkdownUri();
+    if (!uri) return vscode.window.showInformationMessage('Open a Markdown document first.');
+    const document = await vscode.workspace.openTextDocument(uri);
+    const label = await vscode.window.showInputBox({
+      prompt: 'Name this document checkpoint',
+      value: `Checkpoint · ${new Date().toLocaleString()}`,
+      validateInput: (value) => !value.trim() ? 'Enter a checkpoint name.' : value.length > 80 ? 'Use 80 characters or fewer.' : undefined
+    });
+    if (!label) return;
+    const result = await historyService.record(document, { kind: 'manual', label });
+    if (result.created) vscode.window.showInformationMessage(`Created checkpoint “${result.entry.label}”.`);
+  });
+  command('petyaMarkdown.history.compare', (item) => historyService.compare(item));
+  command('petyaMarkdown.history.openSnapshot', (item) => historyService.open(item));
+  command('petyaMarkdown.history.restore', (item) => historyService.restore(item, replaceDocument));
+  command('petyaMarkdown.history.refresh', () => historyService.refresh());
+  command('petyaMarkdown.review.open', async () => {
+    const uri = currentMarkdownUri();
+    if (!uri) return vscode.window.showInformationMessage('Open a Markdown document first.');
+    const document = await vscode.workspace.openTextDocument(uri);
+    reviewService.setDocument(document);
+    await vscode.commands.executeCommand('petyaMarkdown.review.focus');
+  });
+  command('petyaMarkdown.review.refresh', () => reviewService.refresh());
 
   const watcher = vscode.workspace.createFileSystemWatcher('**/*.{md,markdown,mdown,mkdn,png,jpg,jpeg,gif,webp,svg,pdf}');
   watcher.onDidCreate(() => projectProvider.refresh());
@@ -818,15 +885,36 @@ function activate(context) {
     if (editor && isMarkdownDocument(editor.document)) {
       mostRecentMarkdownUri = editor.document.uri;
       outlineProvider.setDocument(editor.document);
+      reviewService.setDocument(editor.document);
+      historyService.setActiveDocument(editor.document);
       status.show();
     } else {
       status.hide();
     }
   };
+  let reviewTimer;
   updateActiveDocument(vscode.window.activeTextEditor);
   context.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor(updateActiveDocument),
-    vscode.workspace.onDidChangeTextDocument((event) => outlineProvider.update(event.document))
+    vscode.workspace.onDidChangeTextDocument((event) => {
+      outlineProvider.update(event.document);
+      if (!isMarkdownDocument(event.document)) return;
+      clearTimeout(reviewTimer);
+      reviewTimer = setTimeout(() => {
+        reviewService.update(event.document).catch((error) => console.error('Petya Markdown review failed:', error));
+      }, 320);
+    }),
+    vscode.workspace.onDidSaveTextDocument(async (document) => {
+      if (!isMarkdownDocument(document)) return;
+      historyService.setActiveDocument(document);
+      try {
+        await historyService.record(document, { kind: 'auto', label: 'Saved' });
+      } catch (error) {
+        console.error('Petya Markdown history snapshot failed:', error);
+      }
+      await reviewService.update(document);
+    }),
+    { dispose: () => clearTimeout(reviewTimer) }
   );
 }
 
