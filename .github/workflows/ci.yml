@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Check JavaScript syntax
+        run: npm run check
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build VSIX
+        run: npx --yes @vscode/vsce package --no-dependencies
+
+      - name: Upload extension package
+        uses: actions/upload-artifact@v7
+        with:
+          name: petya-markdown-studio-vsix
+          path: "*.vsix"
+          if-no-files-found: error
+          retention-days: 14
