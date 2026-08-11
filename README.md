@@ -37,7 +37,11 @@ Markdown is wonderfully portable, but long documents often force a choice betwee
 ## Highlights
 
 - **One document, three modes.** Code, Split and Visual stay synchronized through VS Code's native editing model.
+- **Source-safe Visual editing.** Each editable block writes back only to its own Markdown range; complex constructs stay protected with a one-click jump to Code.
 - **An actual document project.** A dedicated Activity Bar view provides files, folders, assets, templates, rename, Trash-based delete and full-project search.
+- **Project-aware links.** `Cmd/Ctrl+K` finds another Markdown file and its exact heading, then builds the correct portable relative link.
+- **Table tools that feel familiar.** Choose a table size, move between cells with Tab, add or remove rows and columns, and change column alignment without hand-editing dividers.
+- **Outline as a document navigator.** Drag sibling sections or use the arrow controls; headings move together with every nested subsection in one undoable edit.
 - **Private document history.** Every save can become a local snapshot. Add named checkpoints, compare any version in VS Code's diff editor and restore safely without touching the Git repository.
 - **Editorial review built in.** A writing score and native diagnostics find broken local links, heading jumps, TODO markers, unfinished tasks, missing image descriptions, repeated words and difficult prose.
 - **Offline mathematics.** Bundled KaTeX renders `$inline$` and `$$ display $$` equations without a network request.
@@ -68,7 +72,9 @@ npm test
 | Open live preview beside source | `Markdown Studio: Open Live Preview` · `⌘⌥P` / `Ctrl+Alt+P` |
 | Open visual editor | `Markdown Studio: Open Visual Editor` · `⌘⌥V` / `Ctrl+Alt+V` |
 | Return to Markdown source | `Markdown Studio: Open Source Editor` |
-| Insert a table | Toolbar `▦` · `⌘⌥T` / `Ctrl+Alt+T` in source |
+| Link another document or heading | `⌘K` / `Ctrl+K` · choose **Project document** |
+| Insert and reshape a table | Toolbar `▦` · choose rows/columns · use the floating Table toolbar |
+| Reorder a complete section | Drag it in **Outline**, use `↑` / `↓`, or press `Alt+↑` / `Alt+↓` on its outline item |
 | Insert an equation | Toolbar `∑` · `Markdown Studio: Insert Math Equation` |
 | Create a named checkpoint | `Markdown Studio: Create Named Checkpoint` · `⌘⌥C` / `Ctrl+Alt+C` |
 | Review document quality | `Markdown Studio: Open Editorial Review` · `⌘⌥R` / `Ctrl+Alt+R` |
@@ -125,9 +131,12 @@ The extension deliberately uses a small, dependency-light architecture:
 
 - `src/extension.js` — VS Code commands, project/outline providers, custom editor, file synchronization and export.
 - `src/version-history.js` — private snapshots, named checkpoints, comparison and guarded restoration.
+- `src/project-links.js` / `src/section-reorder.js` — portable project links and source-preserving structural moves.
+- `src/text-edit.js` — minimal VS Code workspace edits for clean undo and synchronization.
 - `src/document-intelligence.js` / `src/document-review.js` — testable writing analysis, link validation and VS Code diagnostics.
 - `media/markdown.js` — shared, XSS-safe Markdown renderer used by the webview and exporter.
-- `media/editor.js` — Code/Split/Visual client, Markdown serialization, formatting and image handling.
+- `media/editor.js` — Code/Split/Visual client, block-scoped editing, formatting and document interactions.
+- `media/block-editing.js` / `media/table-tools.js` — exact source-range updates and immutable table operations.
 - `media/katex/` — offline KaTeX runtime and fonts under its MIT license.
 - `docs/` — dependency-free GitHub Pages product site.
 

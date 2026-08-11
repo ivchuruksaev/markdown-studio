@@ -24,6 +24,10 @@ Open the repository in VS Code, press `F5`, open `examples/welcome.md` in the Ex
 | Command, shortcut or menu action | `package.json` and `activate()` in `src/extension.js` | Tests or documentation |
 | Formatting toolbar action | Toolbar markup in `getWebviewHtml()` | `formatSource()` and `formatVisual()` in `media/editor.js` |
 | Markdown syntax | `media/markdown.js` | Visual serializer in `media/editor.js` and parser tests |
+| Visual block editing rule | `media/block-editing.js` | Source mapping in `media/markdown.js` and serializer in `media/editor.js` |
+| Project link behavior | `src/project-links.js` | `pickProjectLink()` and link tests |
+| Table operation | `media/table-tools.js` | Table toolbar wiring and `tests/table-tools.test.js` |
+| Outline structural action | `src/section-reorder.js` | Outline UI, command contributions and reorder tests |
 | Editorial rule | `analyzeDocument()` in `src/document-intelligence.js` | `tests/document-intelligence.test.js` |
 | File-aware review rule | `DocumentReviewService.analyze()` in `src/document-review.js` | Diagnostics tests or manual URI checks |
 | Document template | `templateContents()` and `createDocument()` in `src/extension.js` | README or screenshot if user-facing |
@@ -57,6 +61,11 @@ The main files are:
 - `src/document-intelligence.js` — pure, synchronous editorial analysis that is easy to unit test.
 - `src/document-review.js` — VS Code diagnostics and asynchronous checks such as local-link existence.
 - `src/version-history.js` — local snapshots, checkpoints, comparisons and guarded restore.
+- `src/text-edit.js` — smallest possible `WorkspaceEdit` calculation shared by document replacements.
+- `src/project-links.js` — portable relative links and heading-target construction.
+- `src/section-reorder.js` — pure source-preserving section parsing and movement.
+- `media/block-editing.js` — safe Visual block classification, source ranges and EOL preservation.
+- `media/table-tools.js` — immutable table models and Markdown serialization.
 - `media/editor.css` — editor layout, document styling, responsive behavior and print styles.
 - `tests/` — Node test suites for parsing, serialization, review and history helpers.
 - `docs/` — the dependency-free GitHub Pages site.

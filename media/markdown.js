@@ -241,6 +241,9 @@
     const context = { ...config, footnotes, usedFootnotes };
     const output = [];
     const lineAttr = (line) => config.sourceLines ? ` data-source-line="${line + config.lineOffset}"` : '';
+    const rangeAttr = (start, end) => config.sourceLines
+      ? ` data-source-end="${end + config.lineOffset}" data-source-line="${start + config.lineOffset}"`
+      : '';
 
     for (let scan = 0; scan < lines.length; scan += 1) {
       const match = lines[scan].match(/^\[\^([^\]]+)\]:\s*(.*)$/);
@@ -253,7 +256,7 @@
       while (end < lines.length && lines[end].trim() !== '---') end += 1;
       if (end < lines.length) {
         const raw = lines.slice(1, end).join('\n');
-        output.push(`<details class="frontmatter"${lineAttr(0)}><summary>Document metadata</summary><pre>${escapeHtml(raw)}</pre></details>`);
+        output.push(`<details class="frontmatter"${rangeAttr(0, end + 1)}><summary>Document metadata</summary><pre>${escapeHtml(raw)}</pre></details>`);
         index = end + 1;
       }
     }
@@ -269,7 +272,7 @@
         continue;
       }
       if (/^\s*\[TOC\]\s*$/i.test(line)) {
-        output.push(`<div${lineAttr(index)}>${tocHtml(outline)}</div>`);
+        output.push(`<div${rangeAttr(index, index + 1)}>${tocHtml(outline)}</div>`);
         index += 1;
         continue;
       }
@@ -286,7 +289,7 @@
           index += 1;
         }
         if (index < lines.length) index += 1;
-        output.push(`<pre${lineAttr(startLine)}><code${language ? ` class="language-${escapeAttribute(language)}" data-language="${escapeAttribute(language)}"` : ''}>${escapeHtml(body.join('\n'))}</code></pre>`);
+        output.push(`<pre${rangeAttr(startLine, index)}><code${language ? ` class="language-${escapeAttribute(language)}" data-language="${escapeAttribute(language)}"` : ''}>${escapeHtml(body.join('\n'))}</code></pre>`);
         continue;
       }
 
@@ -300,7 +303,7 @@
         }
         if (index < lines.length) index += 1;
         const math = body.join('\n').trim();
-        output.push(`<div class="math math-display" data-math="${escapeAttribute(math)}"${lineAttr(startLine)}>${escapeHtml(math)}</div>`);
+        output.push(`<div class="math math-display" data-math="${escapeAttribute(math)}"${rangeAttr(startLine, index)}>${escapeHtml(math)}</div>`);
         continue;
       }
 
@@ -308,13 +311,13 @@
       if (heading) {
         const item = outline.find((entry) => entry.line === index);
         const level = heading[1].length;
-        output.push(`<h${level} id="${escapeAttribute(item?.id || slugify(heading[2]))}"${lineAttr(index)}>${renderInline(heading[2], context)}</h${level}>`);
+        output.push(`<h${level} id="${escapeAttribute(item?.id || slugify(heading[2]))}"${rangeAttr(index, index + 1)}>${renderInline(heading[2], context)}</h${level}>`);
         index += 1;
         continue;
       }
 
       if (/^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line)) {
-        output.push(`<hr${lineAttr(index)}>`);
+        output.push(`<hr${rangeAttr(index, index + 1)}>`);
         index += 1;
         continue;
       }
@@ -329,9 +332,9 @@
         const alert = quote[0]?.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
         if (alert) {
           quote[0] = alert[2];
-          output.push(`<aside class="alert alert-${alert[1].toLowerCase()}"${lineAttr(startLine)}><strong>${escapeHtml(alert[1])}</strong>${renderMarkdown(quote.join('\n'), { ...config, sourceLines: false }).html}</aside>`);
+          output.push(`<aside class="alert alert-${alert[1].toLowerCase()}"${rangeAttr(startLine, index)}><strong>${escapeHtml(alert[1])}</strong>${renderMarkdown(quote.join('\n'), { ...config, sourceLines: false }).html}</aside>`);
         } else {
-          output.push(`<blockquote${lineAttr(startLine)}>${renderMarkdown(quote.join('\n'), { ...config, sourceLines: false }).html}</blockquote>`);
+          output.push(`<blockquote${rangeAttr(startLine, index)}>${renderMarkdown(quote.join('\n'), { ...config, sourceLines: false }).html}</blockquote>`);
         }
         continue;
       }
@@ -346,7 +349,7 @@
           rows.push({ cells: splitTableRow(lines[index]), line: index });
           index += 1;
         }
-        let table = `<div class="table-wrap"${lineAttr(startLine)}><table><thead><tr>`;
+        let table = `<div class="table-wrap"${rangeAttr(startLine, index)}><table><thead><tr>`;
         headers.forEach((cell, cellIndex) => {
           table += `<th${aligns[cellIndex] ? ` style="text-align:${aligns[cellIndex]}"` : ''}>${renderInline(cell, context)}</th>`;
         });
@@ -383,7 +386,12 @@
         let cursor = 0;
         while (cursor < entries.length) {
           const rendered = renderList(entries, context, cursor, entries[cursor].indent);
-          output.push(rendered.html);
+          const startLine = entries[cursor].line;
+          const endLine = entries[Math.max(cursor, rendered.index - 1)].line + 1;
+          const html = config.sourceLines
+            ? rendered.html.replace(/^<(ol|ul)([^>]*)>/, `<$1$2 data-source-end="${endLine}" data-source-line="${startLine}">`)
+            : rendered.html;
+          output.push(html);
           cursor = rendered.index;
         }
         continue;
@@ -398,7 +406,7 @@
         paragraph.push(lines[index].trim());
         index += 1;
       }
-      output.push(`<p${lineAttr(startLine)}>${renderInline(paragraph.join('\n'), context)}</p>`);
+      output.push(`<p${rangeAttr(startLine, index)}>${renderInline(paragraph.join('\n'), context)}</p>`);
     }
 
     const renderedFootnotes = [];

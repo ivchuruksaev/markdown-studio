@@ -21,6 +21,9 @@
   const toast = document.getElementById('toast');
   const workspace = document.getElementById('workspace');
   const splitter = document.getElementById('splitter');
+  const tableToolsBar = document.getElementById('tableTools');
+  const blockEditing = window.PetyaBlockEditing;
+  const tableApi = window.PetyaTableTools;
 
   let currentVersion = 0;
   let currentText = '';
@@ -32,7 +35,15 @@
   let mode = previewOnly ? 'preview' : (persisted.mode || 'split');
   let syncingScroll = false;
   let uploadSequence = 0;
+  let pendingVisualBlock;
+  let activeTable;
+  let activeTableCell;
+  let draggedOutlineEntry;
+  let pendingSectionReveal;
+  let sectionMoveSequence = 0;
   const uploads = new Map();
+  const linkRequests = new Map();
+  const tableRequests = new Map();
 
   function rememberState() {
     vscode.setState({
@@ -120,6 +131,109 @@
     visual.querySelectorAll('.frontmatter, .footnotes').forEach((element) => {
       if (element.classList.contains('footnotes')) element.contentEditable = 'false';
     });
+    prepareVisualBlocks();
+  }
+
+  function visualBlockKind(element) {
+    const tag = element.tagName.toLowerCase();
+    if (/^h[1-6]$/.test(tag)) return 'heading';
+    if (tag === 'p') return 'paragraph';
+    if (tag === 'ul' || tag === 'ol') return 'list';
+    if (tag === 'blockquote') return 'quote';
+    if (tag === 'aside' && element.classList.contains('alert')) return 'alert';
+    if (element.classList.contains('table-wrap')) return 'table';
+    if (tag === 'hr') return 'rule';
+    if (tag === 'pre') return 'code';
+    if (element.classList.contains('math-display')) return 'math';
+    if (element.classList.contains('frontmatter')) return 'frontmatter';
+    if (element.querySelector('.table-of-contents')) return 'toc';
+    if (element.classList.contains('footnotes')) return 'footnotes';
+    return 'unknown';
+  }
+
+  function editInCodeButton(element, line) {
+    if (element.querySelector(':scope > .visual-code-action')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'visual-code-action';
+    button.contentEditable = 'false';
+    button.textContent = 'Edit in Code';
+    button.title = `Open Markdown source at line ${line + 1}`;
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      vscode.postMessage({ type: 'editInCode', line });
+    });
+    element.append(button);
+  }
+
+  function prepareVisualBlocks() {
+    [...visual.children].forEach((element) => {
+      element.dataset.visualBlock = 'true';
+      const startLine = Number(element.dataset.sourceLine ?? element.querySelector('[data-source-line]')?.dataset.sourceLine);
+      const endLine = Number(element.dataset.sourceEnd);
+      const hasRange = Number.isFinite(startLine) && Number.isFinite(endLine) && endLine > startLine;
+      let sourceSlice = '';
+      if (hasRange && blockEditing) {
+        const range = blockEditing.sourceRangeForLines(currentText, startLine, endLine);
+        element.dataset.sourceStartOffset = String(range.start);
+        element.dataset.sourceEndOffset = String(range.end);
+        sourceSlice = currentText.slice(range.start, range.end);
+      }
+      const kind = visualBlockKind(element);
+      const safe = hasRange && blockEditing?.isSafeVisualSource(sourceSlice, kind);
+      element.dataset.visualSafe = String(Boolean(safe));
+      element.classList.toggle('visual-locked', !safe);
+      if (!safe) {
+        element.contentEditable = 'false';
+        editInCodeButton(element, Number.isFinite(startLine) ? startLine : 0);
+      } else {
+        element.removeAttribute('contenteditable');
+      }
+    });
+  }
+
+  function activeVisualBlock() {
+    const selection = window.getSelection();
+    let node = selection?.anchorNode;
+    if (!node) return pendingVisualBlock;
+    let element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    while (element && element.parentElement !== visual) element = element.parentElement;
+    return element?.dataset.visualBlock === 'true' ? element : pendingVisualBlock;
+  }
+
+  function syncVisualBlock(block) {
+    if (!block || block.dataset.visualSafe !== 'true' || !blockEditing) return false;
+    const start = Number(block.dataset.sourceStartOffset);
+    const end = Number(block.dataset.sourceEndOffset);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return false;
+    const replacement = blockEditing.normalizeEol(serializeBlock(block), blockEditing.preferredEol(currentText));
+    if (currentText.slice(start, end) === replacement) return true;
+
+    const previousEnd = end;
+    const nextText = `${currentText.slice(0, start)}${replacement}${currentText.slice(end)}`;
+    const delta = replacement.length - (end - start);
+    [...visual.children].forEach((candidate) => {
+      const candidateStart = Number(candidate.dataset.sourceStartOffset);
+      const candidateEnd = Number(candidate.dataset.sourceEndOffset);
+      if (!Number.isFinite(candidateStart) || !Number.isFinite(candidateEnd)) return;
+      if (candidate === block) {
+        candidate.dataset.sourceEndOffset = String(start + replacement.length);
+      } else if (candidateStart >= previousEnd) {
+        candidate.dataset.sourceStartOffset = String(candidateStart + delta);
+        candidate.dataset.sourceEndOffset = String(candidateEnd + delta);
+      }
+    });
+
+    currentText = nextText;
+    source.value = nextText;
+    updateLineNumbers();
+    const stats = window.PetyaMarkdown.documentStats(nextText);
+    wordCount.textContent = `${stats.words} ${stats.words === 1 ? 'word' : 'words'}`;
+    readingTime.textContent = `${stats.minutes} min read`;
+    scheduleEdit(nextText);
+    return true;
   }
 
   function renderOutline(entries) {
@@ -131,32 +245,153 @@
       outline.append(empty);
       return;
     }
-    entries.forEach((entry) => {
+    const stack = [];
+    const structured = entries.map((entry) => {
+      while (stack.length && stack[stack.length - 1].level >= entry.level) stack.pop();
+      const result = { ...entry, parentLine: stack[stack.length - 1]?.line ?? -1 };
+      stack.push(entry);
+      return result;
+    });
+    const siblingGroups = new Map();
+    structured.forEach((entry) => {
+      const key = `${entry.parentLine}:${entry.level}`;
+      if (!siblingGroups.has(key)) siblingGroups.set(key, []);
+      siblingGroups.get(key).push(entry);
+    });
+
+    structured.forEach((entry) => {
+      const row = document.createElement('div');
+      row.className = 'outline-row';
+      row.dataset.line = String(entry.line);
+      row.dataset.level = String(entry.level);
+      row.dataset.parentLine = String(entry.parentLine);
+      row.draggable = !previewOnly;
+
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `outline-item level-${entry.level}`;
       button.textContent = entry.text;
       button.title = `Line ${entry.line + 1}`;
-      button.addEventListener('click', () => {
-        const heading = visual.querySelector(`#${CSS.escape(entry.id)}`);
-        if (mode === 'source') {
-          const position = positionAtLine(entry.line);
-          source.focus();
-          source.setSelectionRange(position, position);
-          source.scrollTop = Math.max(0, entry.line * 21 - source.clientHeight * 0.25);
-          updateCursor();
-        } else if (heading) {
-          heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+      button.dataset.line = String(entry.line);
+      button.addEventListener('click', () => revealOutlineEntry(entry));
+      button.addEventListener('keydown', (event) => {
+        if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key) || previewOnly) return;
+        event.preventDefault();
+        requestSectionMove({
+          fromLine: entry.line,
+          direction: event.key === 'ArrowUp' ? 'up' : 'down'
+        });
       });
-      outline.append(button);
+
+      const siblings = siblingGroups.get(`${entry.parentLine}:${entry.level}`);
+      const siblingIndex = siblings.findIndex((candidate) => candidate.line === entry.line);
+      const up = outlineMoveButton('↑', `Move “${entry.text}” up`, siblingIndex === 0, () => {
+        requestSectionMove({ fromLine: entry.line, direction: 'up' });
+      });
+      const down = outlineMoveButton('↓', `Move “${entry.text}” down`, siblingIndex === siblings.length - 1, () => {
+        requestSectionMove({ fromLine: entry.line, direction: 'down' });
+      });
+
+      row.addEventListener('dragstart', (event) => {
+        draggedOutlineEntry = entry;
+        row.classList.add('dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(entry.line));
+      });
+      row.addEventListener('dragover', (event) => {
+        if (!draggedOutlineEntry || draggedOutlineEntry.line === entry.line) return;
+        if (draggedOutlineEntry.level !== entry.level || draggedOutlineEntry.parentLine !== entry.parentLine) return;
+        event.preventDefault();
+        clearOutlineDropTargets();
+        const placement = event.clientY < row.getBoundingClientRect().top + row.offsetHeight / 2 ? 'before' : 'after';
+        row.classList.add(placement === 'before' ? 'drop-before' : 'drop-after');
+        row.dataset.dropPlacement = placement;
+        event.dataTransfer.dropEffect = 'move';
+      });
+      row.addEventListener('drop', (event) => {
+        event.preventDefault();
+        if (!draggedOutlineEntry || !row.dataset.dropPlacement) return;
+        requestSectionMove({
+          fromLine: draggedOutlineEntry.line,
+          targetLine: entry.line,
+          placement: row.dataset.dropPlacement
+        });
+        clearOutlineDropTargets();
+      });
+      row.addEventListener('dragend', () => {
+        draggedOutlineEntry = undefined;
+        row.classList.remove('dragging');
+        clearOutlineDropTargets();
+      });
+
+      row.append(button, up, down);
+      outline.append(row);
     });
+    if (Number.isFinite(pendingSectionReveal)) requestAnimationFrame(revealPendingSection);
+  }
+
+  function outlineMoveButton(label, title, disabled, handler) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'outline-move';
+    button.textContent = label;
+    button.title = `${title} · Alt+${label === '↑' ? 'Up' : 'Down'}`;
+    button.setAttribute('aria-label', title);
+    button.disabled = disabled || previewOnly;
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  function clearOutlineDropTargets() {
+    outline.querySelectorAll('.drop-before, .drop-after').forEach((row) => {
+      row.classList.remove('drop-before', 'drop-after');
+      delete row.dataset.dropPlacement;
+    });
+  }
+
+  function requestSectionMove(payload) {
+    if (previewOnly) return;
+    clearTimeout(editTimer);
+    sectionMoveSequence += 1;
+    setSync('Moving section…', 'editing');
+    vscode.postMessage({
+      type: 'reorderSection',
+      requestId: `section-${Date.now()}-${sectionMoveSequence}`,
+      text: currentText,
+      ...payload
+    });
+  }
+
+  function revealOutlineEntry(entry) {
+    const heading = visual.querySelector(`#${CSS.escape(entry.id)}`);
+    if (mode === 'source') {
+      const position = positionAtLine(entry.line);
+      source.focus();
+      source.setSelectionRange(position, position);
+      source.scrollTop = Math.max(0, entry.line * 21 - source.clientHeight * 0.25);
+      updateCursor();
+    } else if (heading) {
+      heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function revealPendingSection() {
+    if (!Number.isFinite(pendingSectionReveal)) return;
+    const button = outline.querySelector(`.outline-item[data-line="${pendingSectionReveal}"]`);
+    const heading = visual.querySelector(`[data-source-line="${pendingSectionReveal}"]`);
+    if (mode === 'source') selectSourceLine(pendingSectionReveal);
+    else heading?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    button?.focus({ preventScroll: true });
+    pendingSectionReveal = undefined;
   }
 
   function renderDocument(text, preserveScroll) {
     const scrollTop = visualScroll.scrollTop;
     const rendered = window.PetyaMarkdown.renderMarkdown(text, renderOptions);
     visual.innerHTML = rendered.html;
+    activeTable = undefined;
+    activeTableCell = undefined;
+    tableToolsBar.hidden = true;
     enhanceRenderedDocument();
     renderOutline(rendered.outline);
     wordCount.textContent = `${rendered.stats.words} ${rendered.stats.words === 1 ? 'word' : 'words'}`;
@@ -176,6 +411,7 @@
     });
     visual.contentEditable = String(!previewOnly && mode === 'visual');
     visual.setAttribute('aria-label', mode === 'visual' ? 'Visual Markdown editor' : 'Markdown preview');
+    if (mode !== 'visual') tableToolsBar.hidden = true;
     if (mode === 'split' || mode === 'visual' || mode === 'preview') renderDocument(source.value, true);
     rememberState();
   }
@@ -199,7 +435,7 @@
     documentName.textContent = message.name || 'Markdown document';
     documentName.title = message.name || '';
     updateReview(message.review);
-    const changed = source.value !== message.text;
+    const changed = currentText !== message.text;
     currentText = message.text;
     if (changed) {
       const selectionStart = source.selectionStart;
@@ -348,8 +584,16 @@
     return `${result.replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
   }
 
-  function syncVisualEdit() {
+  function syncVisualEdit(block) {
+    const target = block || activeVisualBlock();
+    if (syncVisualBlock(target)) return;
+    if (currentText.trim()) {
+      showToast('This block is protected. Use Edit in Code.', true);
+      renderDocument(currentText, true);
+      return;
+    }
     const markdownText = visualToMarkdown();
+    currentText = markdownText;
     source.value = markdownText;
     updateLineNumbers();
     const stats = window.PetyaMarkdown.documentStats(markdownText);
@@ -381,6 +625,158 @@
     source.focus();
   }
 
+  function requestLink(insertionMode) {
+    const requestId = `link-${Date.now()}-${uploadSequence++}`;
+    if (insertionMode === 'source') {
+      const label = source.value.slice(source.selectionStart, source.selectionEnd);
+      linkRequests.set(requestId, {
+        mode: insertionMode,
+        start: source.selectionStart,
+        end: source.selectionEnd,
+        label
+      });
+      vscode.postMessage({ type: 'requestLink', requestId, label });
+      return;
+    }
+    const selection = window.getSelection();
+    const range = selection?.rangeCount && visual.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : undefined;
+    const label = range ? selection.toString() : '';
+    linkRequests.set(requestId, { mode: insertionMode, range, block: activeVisualBlock(), label });
+    vscode.postMessage({ type: 'requestLink', requestId, label });
+  }
+
+  function requestTable(insertionMode) {
+    const requestId = `table-${Date.now()}-${uploadSequence++}`;
+    if (insertionMode === 'source') {
+      tableRequests.set(requestId, { mode: insertionMode, start: source.selectionStart, end: source.selectionEnd });
+    } else {
+      tableRequests.set(requestId, { mode: insertionMode, block: activeVisualBlock() });
+    }
+    vscode.postMessage({ type: 'requestTable', requestId });
+  }
+
+  function insertVisualMarkdownBlock(markdownText, referenceBlock) {
+    const eol = blockEditing?.preferredEol(currentText) || '\n';
+    const blockEnd = Number(referenceBlock?.dataset.sourceEndOffset);
+    let nextText;
+    let insertionStart;
+    if (Number.isFinite(blockEnd)) {
+      insertionStart = blockEnd + (eol.length * 2);
+      nextText = `${currentText.slice(0, blockEnd)}${eol}${eol}${markdownText}${currentText.slice(blockEnd)}`;
+    } else if (currentText.trim()) {
+      const prefix = currentText.replace(/\s*$/, '');
+      insertionStart = prefix.length + (eol.length * 2);
+      nextText = `${prefix}${eol}${eol}${markdownText}${eol}`;
+    } else {
+      insertionStart = 0;
+      nextText = `${markdownText}${eol}`;
+    }
+    currentText = nextText;
+    source.value = nextText;
+    updateLineNumbers();
+    scheduleEdit(nextText);
+    renderDocument(nextText, true);
+    const insertionLine = nextText.slice(0, insertionStart).split(/\r\n|\n|\r/).length - 1;
+    const insertedTable = [...visual.querySelectorAll('.table-wrap')]
+      .find((wrapper) => Number(wrapper.dataset.sourceLine) === insertionLine);
+    placeCaretInCell(insertedTable?.querySelector('th, td'));
+  }
+
+  function placeCaretInCell(cell) {
+    if (!cell) return;
+    cell.focus();
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    activeTableCell = cell;
+    activeTable = cell.closest('table');
+    updateTableTools();
+  }
+
+  function positionTableTools() {
+    if (!activeTable || tableToolsBar.hidden) return;
+    const rect = activeTable.getBoundingClientRect();
+    const width = tableToolsBar.offsetWidth || 430;
+    tableToolsBar.style.left = `${Math.max(8, Math.min(window.innerWidth - width - 8, rect.left))}px`;
+    tableToolsBar.style.top = `${Math.max(54, rect.top - 38)}px`;
+  }
+
+  function updateTableTools(cell) {
+    if (cell) {
+      activeTableCell = cell;
+      activeTable = cell.closest('table');
+    }
+    if (mode !== 'visual' || !activeTable || !visual.contains(activeTable)) {
+      tableToolsBar.hidden = true;
+      return;
+    }
+    tableToolsBar.hidden = false;
+    const rows = activeTable.tBodies[0]?.rows.length || 0;
+    const columns = activeTable.tHead?.rows[0]?.cells.length || activeTable.rows[0]?.cells.length || 0;
+    const dataRow = activeTableCell?.parentElement?.parentElement?.tagName === 'TBODY';
+    tableToolsBar.querySelector('[data-table-action="removeRow"]').disabled = rows <= 1 || !dataRow;
+    tableToolsBar.querySelector('[data-table-action="removeColumn"]').disabled = columns <= 1;
+    positionTableTools();
+  }
+
+  function addDomTableRow(table, afterRow) {
+    const body = table.tBodies[0] || table.createTBody();
+    const columns = table.tHead?.rows[0]?.cells.length || table.rows[0]?.cells.length || 1;
+    const rowIndex = afterRow?.parentElement === body ? afterRow.sectionRowIndex + 1 : body.rows.length;
+    const row = body.insertRow(rowIndex);
+    for (let column = 0; column < columns; column += 1) {
+      const cell = row.insertCell();
+      const alignment = table.tHead?.rows[0]?.cells[column]?.style.textAlign;
+      if (alignment) cell.style.textAlign = alignment;
+    }
+    return row;
+  }
+
+  function syncTableOperation(focusCell) {
+    const wrapper = activeTable?.closest('.table-wrap');
+    if (wrapper) syncVisualEdit(wrapper);
+    placeCaretInCell(focusCell || activeTableCell);
+  }
+
+  function performTableAction(action) {
+    if (!activeTable || !activeTableCell) return;
+    const column = activeTableCell.cellIndex;
+    const currentRow = activeTableCell.closest('tr');
+    const body = activeTable.tBodies[0];
+    let focusCell = activeTableCell;
+    if (action === 'addRow') {
+      const row = addDomTableRow(activeTable, currentRow);
+      focusCell = row.cells[Math.min(column, row.cells.length - 1)];
+    } else if (action === 'removeRow') {
+      if (!body || body.rows.length <= 1 || currentRow.parentElement !== body) return;
+      const nextRow = currentRow.nextElementSibling || currentRow.previousElementSibling;
+      currentRow.remove();
+      focusCell = nextRow?.cells[Math.min(column, nextRow.cells.length - 1)];
+    } else if (action === 'addColumn') {
+      const insertAt = column + 1;
+      [...activeTable.rows].forEach((row, rowIndex) => {
+        const cell = document.createElement(rowIndex === 0 && activeTable.tHead ? 'th' : 'td');
+        if (rowIndex === 0 && activeTable.tHead) cell.textContent = `Column ${row.cells.length + 1}`;
+        row.insertBefore(cell, row.cells[insertAt] || null);
+      });
+      focusCell = currentRow.cells[insertAt];
+    } else if (action === 'removeColumn') {
+      if (activeTable.rows[0].cells.length <= 1) return;
+      [...activeTable.rows].forEach((row) => row.cells[column]?.remove());
+      focusCell = currentRow.cells[Math.min(column, currentRow.cells.length - 1)];
+    } else if (action.startsWith('align')) {
+      const alignment = { alignLeft: 'left', alignCenter: 'center', alignRight: 'right' }[action];
+      [...activeTable.rows].forEach((row) => {
+        if (row.cells[column]) row.cells[column].style.textAlign = alignment;
+      });
+      focusCell = currentRow.cells[column];
+    }
+    syncTableOperation(focusCell);
+  }
+
   function formatSource(action) {
     const selected = source.value.slice(source.selectionStart, source.selectionEnd);
     switch (action) {
@@ -397,8 +793,7 @@
         replaceSourceSelection(`~~${selected || 'struck text'}~~`, 2, (selected || 'struck text').length);
         break;
       case 'link': {
-        const url = window.prompt('Link URL', 'https://');
-        if (url) replaceSourceSelection(`[${selected || 'link text'}](${url})`, 1, (selected || 'link text').length);
+        requestLink('source');
         break;
       }
       case 'image': {
@@ -422,7 +817,7 @@
         replaceSourceSelection(selected.includes('\n') ? `$$\n${selected}\n$$` : `$${selected || 'E = mc^2'}$`, selected.includes('\n') ? 3 : 1, (selected || 'E = mc^2').length);
         break;
       case 'table':
-        replaceSourceSelection('| Column 1 | Column 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n');
+        requestTable('source');
         break;
       default:
         break;
@@ -451,9 +846,8 @@
         document.execCommand('strikeThrough');
         break;
       case 'link': {
-        const url = window.prompt('Link URL', 'https://');
-        if (url) document.execCommand('createLink', false, url);
-        break;
+        requestLink('visual');
+        return;
       }
       case 'image': {
         const url = window.prompt('Image URL or relative path', 'assets/image.png');
@@ -481,7 +875,7 @@
         return;
       }
       case 'table':
-        insertVisualHtml('<div class="table-wrap"><table><thead><tr><th>Column 1</th><th>Column 2</th></tr></thead><tbody><tr><td>Value 1</td><td>Value 2</td></tr></tbody></table></div><p><br></p>');
+        requestTable('visual');
         return;
       default:
         return;
@@ -556,10 +950,33 @@
     }
   });
 
+  visual.addEventListener('beforeinput', () => {
+    pendingVisualBlock = activeVisualBlock();
+  });
   visual.addEventListener('input', () => {
-    if (mode === 'visual') syncVisualEdit();
+    if (mode === 'visual') syncVisualEdit(pendingVisualBlock || activeVisualBlock());
+    pendingVisualBlock = undefined;
   });
   visual.addEventListener('paste', (event) => handleImagePaste(event, 'visual'));
+  visual.addEventListener('keydown', (event) => {
+    if (mode !== 'visual' || event.key !== 'Tab') return;
+    const cell = (event.target.nodeType === Node.ELEMENT_NODE ? event.target : event.target.parentElement)?.closest('th, td') || activeTableCell;
+    const table = cell?.closest('table');
+    if (!cell || !table) return;
+    const cells = [...table.querySelectorAll('th, td')];
+    const index = cells.indexOf(cell);
+    if (event.shiftKey && index <= 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.shiftKey && index === cells.length - 1) {
+      activeTable = table;
+      activeTableCell = cell;
+      const row = addDomTableRow(table, cell.closest('tr'));
+      syncTableOperation(row.cells[0]);
+      return;
+    }
+    placeCaretInCell(cells[index + (event.shiftKey ? -1 : 1)]);
+  });
   visual.addEventListener('drop', (event) => {
     const file = [...(event.dataTransfer?.files || [])].find((item) => item.type.startsWith('image/'));
     if (!file || mode !== 'visual') return;
@@ -567,12 +984,18 @@
     uploadImage(file, 'visual');
   });
   visual.addEventListener('click', (event) => {
+    const tableCell = event.target.closest('th, td');
+    if (mode === 'visual' && tableCell) updateTableTools(tableCell);
+    else if (mode === 'visual' && !event.target.closest('table')) tableToolsBar.hidden = true;
     const link = event.target.closest('a[href]');
     if (link) {
       event.preventDefault();
       const href = link.dataset.originalHref || link.getAttribute('href');
-      if (href.startsWith('#')) visual.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
-      else vscode.postMessage({ type: 'openLink', href });
+      if (href.startsWith('#')) {
+        let id = href.slice(1);
+        try { id = decodeURIComponent(id); } catch { /* Keep the literal fragment. */ }
+        visual.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ behavior: 'smooth' });
+      } else vscode.postMessage({ type: 'openLink', href });
       return;
     }
     const checkbox = event.target.closest('input[type="checkbox"][data-task-line]');
@@ -583,6 +1006,13 @@
   visual.addEventListener('dblclick', (event) => {
     const mathElement = event.target.closest('.math[data-math]');
     if (mathElement && mode === 'visual') {
+      const owner = mathElement.closest('[data-visual-block="true"]');
+      if (owner?.dataset.visualSafe !== 'true') {
+        const line = Number(owner?.dataset.sourceLine || mathElement.dataset.sourceLine || 0);
+        showToast('Display equations open in Code to preserve their exact source.');
+        vscode.postMessage({ type: 'editInCode', line });
+        return;
+      }
       const formula = window.prompt('Edit LaTeX equation', mathElement.dataset.math || '');
       if (formula !== null) {
         mathElement.dataset.math = formula;
@@ -598,6 +1028,7 @@
     else if (previewOnly) vscode.postMessage({ type: 'revealLine', line });
   });
   visualScroll.addEventListener('scroll', () => {
+    positionTableTools();
     if (mode !== 'split' || syncingScroll) return;
     syncingScroll = true;
     const visualRange = Math.max(1, visualScroll.scrollHeight - visualScroll.clientHeight);
@@ -613,6 +1044,10 @@
   document.querySelectorAll('[data-action]').forEach((button) => {
     button.addEventListener('mousedown', (event) => event.preventDefault());
     button.addEventListener('click', () => applyFormatting(button.dataset.action));
+  });
+  tableToolsBar.querySelectorAll('[data-table-action]').forEach((button) => {
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+    button.addEventListener('click', () => performTableAction(button.dataset.tableAction));
   });
 
   document.getElementById('saveButton').addEventListener('click', () => vscode.postMessage({ type: 'save' }));
@@ -673,6 +1108,17 @@
     const message = event.data;
     if (message.type === 'document') {
       acceptDocument(message);
+    } else if (message.type === 'sectionMoved') {
+      pendingSectionReveal = Number(message.line);
+      setSync('Section moved', 'saved');
+      showToast('Section moved with its subsections');
+      requestAnimationFrame(revealPendingSection);
+    } else if (message.type === 'sectionMoveRejected') {
+      setSync('Synced', 'synced');
+      const reason = message.reason === 'not-siblings'
+        ? 'Sections can only move among siblings at the same level.'
+        : 'This section is already at that boundary.';
+      showToast(reason, true);
     } else if (message.type === 'saved') {
       currentVersion = message.version || currentVersion;
       setSync('Saved', 'saved');
@@ -701,6 +1147,49 @@
       }
       setSync('Image added', 'saved');
       showToast(`Added ${message.path}`);
+    } else if (message.type === 'linkSelected') {
+      const target = linkRequests.get(message.requestId);
+      linkRequests.delete(message.requestId);
+      if (!target || !message.link) return;
+      const href = String(message.link.href || '#');
+      const label = String(target.label || message.link.label || 'link');
+      if (target.mode === 'source') {
+        source.setSelectionRange(target.start, target.end);
+        const markdownLabel = label.replace(/\\/g, '\\\\').replace(/([\[\]])/g, '\\$1');
+        replaceSourceSelection(`[${markdownLabel}](${href})`, 1, markdownLabel.length);
+      } else {
+        visual.focus();
+        if (target.range) {
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(target.range);
+        }
+        if (target.range && !target.range.collapsed) {
+          document.execCommand('createLink', false, href);
+          const link = activeVisualBlock()?.querySelector(`a[href="${CSS.escape(href)}"]`);
+          if (link) link.dataset.originalHref = href;
+          syncVisualEdit(target.block);
+        } else {
+          const safeHref = window.PetyaMarkdown.escapeAttribute(href);
+          const safeLabel = window.PetyaMarkdown.escapeHtml(message.link.label || 'link');
+          document.execCommand('insertHTML', false, `<a href="${safeHref}" data-original-href="${safeHref}">${safeLabel}</a>`);
+          syncVisualEdit(target.block || activeVisualBlock());
+        }
+      }
+      showToast(`Linked to ${href}`);
+    } else if (message.type === 'tableSizeSelected') {
+      const target = tableRequests.get(message.requestId);
+      tableRequests.delete(message.requestId);
+      if (!target || !message.size || !tableApi) return;
+      const model = tableApi.createTableModel(message.size.rows, message.size.columns);
+      const markdownText = tableApi.toMarkdown(model);
+      if (target.mode === 'source') {
+        source.setSelectionRange(target.start, target.end);
+        replaceSourceSelection(markdownText);
+      } else {
+        insertVisualMarkdownBlock(markdownText, target.block);
+      }
+      showToast(`Added ${message.size.columns} × ${message.size.rows} table`);
     }
   });
 

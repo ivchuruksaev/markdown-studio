@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — 2026-08-11
+
+- Fixed an intermittent empty editor caused by the webview `ready` message arriving before its listener was installed.
+- Added block-scoped Visual editing so a paragraph or table update leaves surrounding Markdown byte-for-byte intact.
+- Protected complex Visual blocks and added a direct **Edit in Code** action instead of risking a lossy full-document rewrite.
+- Added a project link picker for documents and exact headings, including duplicate heading support and portable relative paths.
+- Added a table size picker, Tab navigation, row and column operations, and per-column alignment controls.
+- Added drag-and-drop and keyboard/button section reordering in Outline, moving nested subsections in one undoable edit.
+- Added focused tests for CRLF, comments, duplicate headings, missing final newlines, project paths and table serialization.
+
 ## 0.2.0 — 2026-08-10
 
 - Added automatic local snapshots and named document checkpoints.
