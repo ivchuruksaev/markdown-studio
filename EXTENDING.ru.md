@@ -24,6 +24,10 @@ npm test
 | Команда, сочетание клавиш или пункт меню | `package.json` и `activate()` в `src/extension.js` | Тесты или документация |
 | Кнопка форматирования | Разметка toolbar в `getWebviewHtml()` | `formatSource()` и `formatVisual()` в `media/editor.js` |
 | Новый Markdown-синтаксис | `media/markdown.js` | Сериализация в `media/editor.js` и тесты парсера |
+| Правило редактирования Visual-блока | `media/block-editing.js` | Source mapping в `media/markdown.js` и сериализация в `media/editor.js` |
+| Логика ссылок проекта | `src/project-links.js` | `pickProjectLink()` и тесты ссылок |
+| Операция над таблицей | `media/table-tools.js` | Toolbar таблицы и `tests/table-tools.test.js` |
+| Структурная операция Outline | `src/section-reorder.js` | Интерфейс Outline, команды и тесты перестановки |
 | Правило Editorial Review | `analyzeDocument()` в `src/document-intelligence.js` | `tests/document-intelligence.test.js` |
 | Проверка с доступом к файлам | `DocumentReviewService.analyze()` в `src/document-review.js` | Тесты диагностик или ручная проверка URI |
 | Шаблон документа | `templateContents()` и `createDocument()` в `src/extension.js` | README или скриншот, если это публичная функция |
@@ -57,6 +61,11 @@ media/editor.js  ←→  media/markdown.js
 - `src/document-intelligence.js` — чистый синхронный анализ текста, который легко тестировать.
 - `src/document-review.js` — диагностики VS Code и асинхронные проверки, например существование локальных ссылок.
 - `src/version-history.js` — локальные снимки, именованные контрольные точки, сравнение и защищённое восстановление.
+- `src/text-edit.js` — вычисление минимального `WorkspaceEdit` для замены документа.
+- `src/project-links.js` — переносимые относительные ссылки и переходы к заголовкам.
+- `src/section-reorder.js` — чистый разбор и перестановка разделов с сохранением исходника.
+- `media/block-editing.js` — безопасные Visual-блоки, диапазоны исходника и сохранение EOL.
+- `media/table-tools.js` — неизменяемая модель таблицы и сериализация в Markdown.
 - `media/editor.css` — интерфейс редактора, оформление документа, адаптивность и стили печати.
 - `tests/` — Node-тесты парсинга, сериализации, ревью и истории.
 - `docs/` — сайт GitHub Pages без внешних зависимостей.

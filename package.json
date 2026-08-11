@@ -2,7 +2,7 @@
   "name": "petya-markdown-studio",
   "displayName": "Petya Markdown Studio",
   "description": "A versioned Code, Split and Visual writing studio with live preview, editorial review and export for Markdown in VS Code.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "petya-tools",
   "license": "MIT",
   "homepage": "https://ivchuruksaev.github.io/petya-markdown-studio/",
@@ -60,7 +60,7 @@
   ],
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/extension.js && node --check src/document-intelligence.js && node --check src/document-review.js && node --check src/version-history.js && node --check media/markdown.js && node --check media/editor.js",
+    "check": "node --check src/extension.js && node --check src/document-intelligence.js && node --check src/document-review.js && node --check src/version-history.js && node --check src/text-edit.js && node --check src/project-links.js && node --check src/section-reorder.js && node --check src/webview-lifecycle.js && node --check media/markdown.js && node --check media/block-editing.js && node --check media/table-tools.js && node --check media/editor.js",
     "package": "npx @vscode/vsce package --no-dependencies"
   },
   "contributes": {
@@ -137,6 +137,18 @@
         "command": "petyaMarkdown.insertEquation",
         "title": "Insert Math Equation",
         "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.outline.moveUp",
+        "title": "Move Section Up",
+        "category": "Petya Markdown",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "petyaMarkdown.outline.moveDown",
+        "title": "Move Section Down",
+        "category": "Petya Markdown",
+        "icon": "$(arrow-down)"
       },
       {
         "command": "petyaMarkdown.history.open",
@@ -308,6 +320,16 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "petyaMarkdown.outline.moveUp",
+          "when": "view == petyaMarkdown.outline && viewItem == outlineSection",
+          "group": "inline@1"
+        },
+        {
+          "command": "petyaMarkdown.outline.moveDown",
+          "when": "view == petyaMarkdown.outline && viewItem == outlineSection",
+          "group": "inline@2"
+        },
         {
           "command": "petyaMarkdown.openStudio",
           "when": "view == petyaMarkdown.project && viewItem == markdownFile",

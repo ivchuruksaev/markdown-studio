@@ -23,10 +23,13 @@ test('renders the core document blocks with source mapping', () => {
   ].join('\n');
   const result = markdown.renderMarkdown(source);
 
-  assert.match(result.html, /<h1 id="a-document" data-source-line="0">/);
+  assert.match(result.html, /<h1 id="a-document" data-source-end="1" data-source-line="0">/);
+  assert.match(result.html, /<ul class="task-list" data-source-end="4" data-source-line="2">/);
+  assert.match(result.html, /class="table-wrap" data-source-end="8" data-source-line="5"/);
   assert.match(result.html, /data-task-line="2" checked/);
   assert.match(result.html, /<th style="text-align:right">Score<\/th>/);
-  assert.match(result.html, /<blockquote data-source-line="9">/);
+  assert.match(result.html, /<blockquote data-source-end="10" data-source-line="9">/);
+  assert.match(result.html, /<pre data-source-end="14" data-source-line="11">/);
   assert.match(result.html, /class="language-js"/);
   assert.equal(result.outline[0].text, 'A document');
 });

@@ -7,6 +7,10 @@ const markdown = require('../media/markdown');
 const { analyzeDocument } = require('./document-intelligence');
 const { DocumentReviewService } = require('./document-review');
 const { VersionHistoryService, HISTORY_SCHEME } = require('./version-history');
+const { minimalTextEdit } = require('./text-edit');
+const projectLinks = require('./project-links');
+const { moveSection, moveSectionTo } = require('./section-reorder');
+const { initializeWebview } = require('./webview-lifecycle');
 
 const VISUAL_EDITOR_TYPE = 'petyaMarkdown.visualEditor';
 const MARKDOWN_EXTENSIONS = new Set(['.md', '.markdown', '.mdown', '.mkdn']);
@@ -135,6 +139,7 @@ class OutlineItem extends vscode.TreeItem {
     this.uri = uri;
     this.description = `H${entry.level}`;
     this.tooltip = `Line ${entry.line + 1}: ${entry.text}`;
+    this.contextValue = 'outlineSection';
     this.iconPath = new vscode.ThemeIcon(entry.level <= 2 ? 'symbol-key' : 'symbol-field');
     this.command = {
       command: 'petyaMarkdown.revealLine',
@@ -184,6 +189,8 @@ function getWebviewHtml(webview, context, document, previewOnly) {
   const styles = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'editor.css'));
   const katexStyles = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'katex', 'katex.min.css'));
   const markdownScript = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'markdown.js'));
+  const blockEditingScript = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'block-editing.js'));
+  const tableToolsScript = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'table-tools.js'));
   const katexScript = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'katex', 'katex.min.js'));
   const editorScript = webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'editor.js'));
   const title = markdown.escapeHtml(path.basename(document.uri.fsPath));
@@ -245,6 +252,17 @@ function getWebviewHtml(webview, context, document, previewOnly) {
       </section>
     </main>
   </div>
+  <div class="table-tools" id="tableTools" role="toolbar" aria-label="Table tools" hidden>
+    <span>Table</span>
+    <button type="button" data-table-action="addRow" title="Add row after current row">+ Row</button>
+    <button type="button" data-table-action="removeRow" title="Delete current row">− Row</button>
+    <button type="button" data-table-action="addColumn" title="Add column after current column">+ Col</button>
+    <button type="button" data-table-action="removeColumn" title="Delete current column">− Col</button>
+    <i></i>
+    <button type="button" data-table-action="alignLeft" title="Align current column left">L</button>
+    <button type="button" data-table-action="alignCenter" title="Center current column">C</button>
+    <button type="button" data-table-action="alignRight" title="Align current column right">R</button>
+  </div>
   <footer class="statusbar">
     <span class="sync-state" id="syncState"><i></i><span>Ready</span></span>
     <span id="documentName">${title}</span>
@@ -256,6 +274,8 @@ function getWebviewHtml(webview, context, document, previewOnly) {
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script nonce="${scriptNonce}" src="${markdownScript}"></script>
+  <script nonce="${scriptNonce}" src="${blockEditingScript}"></script>
+  <script nonce="${scriptNonce}" src="${tableToolsScript}"></script>
   <script nonce="${scriptNonce}" src="${katexScript}"></script>
   <script nonce="${scriptNonce}" src="${editorScript}"></script>
 </body>
@@ -290,11 +310,26 @@ function documentMessage(document, webview) {
 }
 
 async function replaceDocument(document, text) {
-  if (text === document.getText()) return true;
+  const change = minimalTextEdit(document.getText(), text);
+  if (!change) return true;
   const edit = new vscode.WorkspaceEdit();
-  const range = new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
-  edit.replace(document.uri, range, text);
+  const range = new vscode.Range(document.positionAt(change.start), document.positionAt(change.end));
+  edit.replace(document.uri, range, change.text);
   return vscode.workspace.applyEdit(edit);
+}
+
+async function reorderDocumentSection(argument, direction) {
+  const uri = argument?.uri instanceof vscode.Uri ? argument.uri : currentMarkdownUri(argument);
+  if (!uri) return;
+  const document = await vscode.workspace.openTextDocument(uri);
+  const line = argument?.entry?.line ?? vscode.window.activeTextEditor?.selection.active.line;
+  const result = moveSection(document.getText(), line, direction);
+  if (!result.changed) {
+    vscode.window.showInformationMessage(`This section cannot move ${direction} any further.`);
+    return;
+  }
+  await replaceDocument(document, result.text);
+  await revealLine(uri, result.line, false);
 }
 
 async function revealLine(uri, lineNumber, preserveFocus) {
@@ -311,7 +346,19 @@ async function revealLine(uri, lineNumber, preserveFocus) {
 }
 
 async function openLink(document, href) {
-  if (!href || href.startsWith('#')) return;
+  if (!href) return;
+  const hashIndex = href.indexOf('#');
+  let anchor = hashIndex >= 0 ? href.slice(hashIndex + 1) : '';
+  try {
+    anchor = decodeURIComponent(anchor);
+  } catch {
+    anchor = '';
+  }
+  if (href.startsWith('#')) {
+    const heading = markdown.parseOutline(document.getText()).find((entry) => entry.id === anchor);
+    if (heading) await revealLine(document.uri, heading.line, false);
+    return;
+  }
   if (/^https?:|^mailto:|^tel:/i.test(href)) {
     await vscode.env.openExternal(vscode.Uri.parse(href));
     return;
@@ -326,10 +373,146 @@ async function openLink(document, href) {
   }
   const target = vscode.Uri.joinPath(asDirectoryUri(document.uri), ...decodedPath.replace(/\\/g, '/').split('/'));
   if (await uriExists(target)) {
+    if (anchor && MARKDOWN_EXTENSIONS.has(path.extname(target.path).toLowerCase())) {
+      const targetDocument = await vscode.workspace.openTextDocument(target);
+      const heading = markdown.parseOutline(targetDocument.getText()).find((entry) => entry.id === anchor);
+      if (heading) {
+        await revealLine(target, heading.line, false);
+        return;
+      }
+    }
     await vscode.commands.executeCommand('vscode.open', target);
   } else {
     vscode.window.showWarningMessage(`Linked file was not found: ${cleanPath}`);
   }
+}
+
+async function pickWebLink(label) {
+  const href = await vscode.window.showInputBox({
+    prompt: 'Web URL',
+    placeHolder: 'https://example.com',
+    value: 'https://',
+    validateInput: (value) => {
+      if (!value.trim()) return 'Enter a URL.';
+      if (!/^(?:https?:\/\/|mailto:|tel:)/i.test(value.trim())) return 'Use http(s), mailto or tel, or choose Project document.';
+      return undefined;
+    }
+  });
+  if (!href) return undefined;
+  return { href: href.trim(), label: String(label || '').trim() || 'link' };
+}
+
+async function readMarkdownProjectItem(uri) {
+  try {
+    const stat = await vscode.workspace.fs.stat(uri);
+    if (stat.size > 2 * 1024 * 1024) return undefined;
+    const bytes = await vscode.workspace.fs.readFile(uri);
+    const source = Buffer.from(bytes).toString('utf8');
+    const fallback = path.basename(uri.path, path.extname(uri.path));
+    return {
+      label: `$(markdown) ${markdown.plainTextTitle(source, fallback)}`,
+      description: vscode.workspace.asRelativePath(uri, false),
+      detail: path.basename(uri.path),
+      uri,
+      source
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+async function pickProjectLink(document, selectedLabel) {
+  if (!vscode.workspace.workspaceFolders?.length) return pickWebLink(selectedLabel);
+  const kind = await vscode.window.showQuickPick([
+    { label: '$(files) Project document', description: 'Link to a Markdown file or one of its sections', value: 'project' },
+    { label: '$(globe) Web URL', description: 'Insert an external http(s), mail or telephone link', value: 'web' }
+  ], { placeHolder: 'What do you want to link to?' });
+  if (!kind) return undefined;
+  if (kind.value === 'web') return pickWebLink(selectedLabel);
+
+  const uris = await vscode.workspace.findFiles(
+    '**/*.{md,markdown,mdown,mkdn}',
+    '**/{.git,.vscode,node_modules,dist,out}/**',
+    2000
+  );
+  const items = [];
+  await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: 'Indexing Markdown links…' }, async () => {
+    for (const uri of uris) {
+      if (uri.toString() === document.uri.toString()) continue;
+      const item = await readMarkdownProjectItem(uri);
+      if (item) items.push(item);
+    }
+  });
+  const currentSource = document.getText();
+  const currentOutline = markdown.parseOutline(currentSource);
+  if (currentOutline.length) {
+    items.unshift({
+      label: '$(symbol-key) Current document section',
+      description: path.basename(document.uri.path),
+      detail: 'Link to a heading in this document',
+      uri: document.uri,
+      source: currentSource,
+      current: true
+    });
+  }
+  items.sort((left, right) => Number(Boolean(right.current)) - Number(Boolean(left.current)) || left.label.localeCompare(right.label));
+  if (!items.length) {
+    const fallback = await vscode.window.showInformationMessage('No other Markdown documents were found.', 'Insert Web URL');
+    return fallback === 'Insert Web URL' ? pickWebLink(selectedLabel) : undefined;
+  }
+
+  const target = await vscode.window.showQuickPick(items, {
+    matchOnDescription: true,
+    matchOnDetail: true,
+    placeHolder: 'Choose a project document'
+  });
+  if (!target) return undefined;
+
+  const title = markdown.plainTextTitle(target.source, path.basename(target.uri.path, path.extname(target.uri.path)));
+  const outline = markdown.parseOutline(target.source);
+  const destinations = outline.map((entry) => ({
+    label: `${'$(symbol-key)'} ${entry.text}`,
+    description: `H${entry.level} · Line ${entry.line + 1}`,
+    detail: target.description,
+    heading: entry
+  }));
+  if (!target.current) destinations.unshift({ label: '$(file) Whole document', description: title, detail: target.description });
+  if (!destinations.length) {
+    vscode.window.showInformationMessage('The current document has no headings to link to.');
+    return undefined;
+  }
+  const destination = await vscode.window.showQuickPick(destinations, {
+    matchOnDescription: true,
+    matchOnDetail: true,
+    placeHolder: 'Link to the whole document or a section'
+  });
+  if (!destination) return undefined;
+
+  return {
+    href: projectLinks.linkTarget(document.uri.path, target.uri.path, destination.heading?.id),
+    label: String(selectedLabel || '').trim() || destination.heading?.text || title
+  };
+}
+
+async function pickTableSize() {
+  const columns = await vscode.window.showQuickPick(
+    Array.from({ length: 8 }, (_, index) => ({
+      label: `${index + 1} column${index ? 's' : ''}`,
+      description: index === 2 ? 'Recommended' : '',
+      value: index + 1
+    })),
+    { placeHolder: 'How many columns?' }
+  );
+  if (!columns) return undefined;
+  const rows = await vscode.window.showQuickPick(
+    Array.from({ length: 12 }, (_, index) => ({
+      label: `${index + 1} data row${index ? 's' : ''}`,
+      description: index === 2 ? 'Recommended' : '',
+      value: index + 1
+    })),
+    { placeHolder: 'How many data rows?' }
+  );
+  return rows ? { columns: columns.value, rows: rows.value } : undefined;
 }
 
 function safeAssetDirectory(value) {
@@ -397,9 +580,46 @@ async function handleWebviewMessage(context, document, webview, message, readOnl
     case 'revealLine':
       await revealLine(document.uri, message.line, true);
       break;
+    case 'editInCode':
+      if (!readOnly) await revealLine(document.uri, message.line, false);
+      break;
     case 'openLink':
       await openLink(document, String(message.href || ''));
       break;
+    case 'requestLink': {
+      if (readOnly) break;
+      const link = await pickProjectLink(document, message.label);
+      webview.postMessage({ type: 'linkSelected', requestId: message.requestId, link });
+      break;
+    }
+    case 'requestTable': {
+      if (readOnly) break;
+      const size = await pickTableSize();
+      webview.postMessage({ type: 'tableSizeSelected', requestId: message.requestId, size });
+      break;
+    }
+    case 'reorderSection': {
+      if (readOnly) break;
+      const source = typeof message.text === 'string' ? message.text : document.getText();
+      const result = message.direction
+        ? moveSection(source, message.fromLine, message.direction)
+        : moveSectionTo(source, message.fromLine, message.targetLine, message.placement);
+      if (!result.changed) {
+        webview.postMessage({
+          type: 'sectionMoveRejected',
+          requestId: message.requestId,
+          reason: result.reason
+        });
+        break;
+      }
+      const applied = await replaceDocument(document, result.text);
+      if (!applied) {
+        webview.postMessage({ type: 'sectionMoveRejected', requestId: message.requestId, reason: 'apply-failed' });
+        break;
+      }
+      webview.postMessage({ type: 'sectionMoved', requestId: message.requestId, line: result.line });
+      break;
+    }
     case 'uploadImage':
       if (!readOnly) await savePastedImage(document, message, webview);
       break;
@@ -457,14 +677,17 @@ class VisualMarkdownProvider {
       enableScripts: true,
       localResourceRoots: webviewRoots(this.context, document)
     };
-    webviewPanel.webview.html = getWebviewHtml(webviewPanel.webview, this.context, document, false);
-    const messageDisposable = webviewPanel.webview.onDidReceiveMessage(async (message) => {
+    const messageDisposable = initializeWebview(
+      webviewPanel.webview,
+      getWebviewHtml(webviewPanel.webview, this.context, document, false),
+      async (message) => {
       if (message?.type === 'ready') {
         webviewPanel.webview.postMessage(documentMessage(document, webviewPanel.webview));
         return;
       }
       await handleWebviewMessage(this.context, document, webviewPanel.webview, message, false, this.exportDocument);
-    });
+      }
+    );
     webviewPanel.onDidDispose(() => {
       messageDisposable.dispose();
       panels.delete(webviewPanel);
@@ -517,11 +740,13 @@ class PreviewManager {
       }
     );
     panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'media', 'activity-icon.svg');
-    panel.webview.html = getWebviewHtml(panel.webview, this.context, document, true);
     const entry = { panel, pendingPrint: Boolean(options.print) };
     this.previews.set(key, entry);
 
-    const messageDisposable = panel.webview.onDidReceiveMessage(async (message) => {
+    const messageDisposable = initializeWebview(
+      panel.webview,
+      getWebviewHtml(panel.webview, this.context, document, true),
+      async (message) => {
       if (message?.type === 'ready') {
         panel.webview.postMessage(documentMessage(document, panel.webview));
         if (entry.pendingPrint) {
@@ -531,7 +756,8 @@ class PreviewManager {
         return;
       }
       await handleWebviewMessage(this.context, document, panel.webview, message, true, this.exportDocument);
-    });
+      }
+    );
     panel.onDidDispose(() => {
       messageDisposable.dispose();
       this.previews.delete(key);
@@ -834,6 +1060,8 @@ function activate(context) {
   command('petyaMarkdown.refreshProject', () => projectProvider.refresh());
   command('petyaMarkdown.searchProject', searchProject);
   command('petyaMarkdown.revealLine', revealLine);
+  command('petyaMarkdown.outline.moveUp', (item) => reorderDocumentSection(item, 'up'));
+  command('petyaMarkdown.outline.moveDown', (item) => reorderDocumentSection(item, 'down'));
   command('petyaMarkdown.insertTable', () => insertSnippet('| ${1:Column 1} | ${2:Column 2} |\n| --- | --- |\n| ${3:Value 1} | ${4:Value 2} |'));
   command('petyaMarkdown.insertEquation', () => insertSnippet('$$\n${1:E = mc^2}\n$$'));
   command('petyaMarkdown.history.open', async () => {

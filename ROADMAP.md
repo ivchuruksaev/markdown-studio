@@ -8,6 +8,10 @@ Petya Markdown Studio 0.2 extends the local-first editing foundation with privat
 - synchronized preview, project explorer, outline, search, and export
 - tables, tasks, footnotes, frontmatter, alerts, and KaTeX math
 - image paste into a workspace asset directory
+- source-safe block editing with protected complex constructs
+- project-aware links to files and exact headings
+- visual table creation, navigation and structural controls
+- drag, keyboard and button-based section reordering from the outline
 - automatic snapshots, named checkpoints, diff and guarded restore
 - document structure, prose, task, accessibility and local-link diagnostics
 
@@ -17,7 +21,7 @@ Petya Markdown Studio 0.2 extends the local-first editing foundation with privat
 - comments, suggestions and accept/reject change review
 - citation, bibliography and cross-document reference workflows
 - configurable export themes and print presets
-- stronger round-trip coverage for nested and mixed Markdown structures
+- stronger round-trip coverage for more nested and mixed Markdown structures
 
 ## Later — collaboration without lock-in
 
