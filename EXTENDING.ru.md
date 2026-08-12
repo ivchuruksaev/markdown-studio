@@ -28,6 +28,7 @@ npm test
 | Логика ссылок проекта | `src/project-links.js` | `pickProjectLink()` и тесты ссылок |
 | Операция над таблицей | `media/table-tools.js` | Toolbar таблицы и `tests/table-tools.test.js` |
 | Структурная операция Outline | `src/section-reorder.js` | Интерфейс Outline, команды и тесты перестановки |
+| Новый вариант Share/экспорта | `petyaMarkdown.share` в `src/extension.js` | URL-функции в `src/share.js` и тесты Share |
 | Правило Editorial Review | `analyzeDocument()` в `src/document-intelligence.js` | `tests/document-intelligence.test.js` |
 | Проверка с доступом к файлам | `DocumentReviewService.analyze()` в `src/document-review.js` | Тесты диагностик или ручная проверка URI |
 | Шаблон документа | `templateContents()` и `createDocument()` в `src/extension.js` | README или скриншот, если это публичная функция |
@@ -64,6 +65,7 @@ media/editor.js  ←→  media/markdown.js
 - `src/text-edit.js` — вычисление минимального `WorkspaceEdit` для замены документа.
 - `src/project-links.js` — переносимые относительные ссылки и переходы к заголовкам.
 - `src/section-reorder.js` — чистый разбор и перестановка разделов с сохранением исходника.
+- `src/share.js` — чистый разбор GitHub remote и построение ссылки на файл репозитория.
 - `media/block-editing.js` — безопасные Visual-блоки, диапазоны исходника и сохранение EOL.
 - `media/table-tools.js` — неизменяемая модель таблицы и сериализация в Markdown.
 - `media/editor.css` — интерфейс редактора, оформление документа, адаптивность и стили печати.

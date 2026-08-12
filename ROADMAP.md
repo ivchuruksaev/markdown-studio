@@ -12,6 +12,7 @@ Petya Markdown Studio 0.2 extends the local-first editing foundation with privat
 - project-aware links to files and exact headings
 - visual table creation, navigation and structural controls
 - drag, keyboard and button-based section reordering from the outline
+- native Share workflow for HTML, browser-based PDF output and GitHub links
 - automatic snapshots, named checkpoints, diff and guarded restore
 - document structure, prose, task, accessibility and local-link diagnostics
 

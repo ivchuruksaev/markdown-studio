@@ -10,7 +10,6 @@
   const sourcePane = document.getElementById('sourcePane');
   const lineNumbers = document.getElementById('lineNumbers');
   const outline = document.getElementById('outline');
-  const outlinePanel = document.getElementById('outlinePanel');
   const emptyState = document.getElementById('emptyState');
   const syncState = document.getElementById('syncState');
   const wordCount = document.getElementById('wordCount');
@@ -1050,18 +1049,8 @@
     button.addEventListener('click', () => performTableAction(button.dataset.tableAction));
   });
 
-  document.getElementById('saveButton').addEventListener('click', () => vscode.postMessage({ type: 'save' }));
-  document.getElementById('printButton').addEventListener('click', () => window.print());
-  document.getElementById('historyButton').addEventListener('click', () => vscode.postMessage({ type: 'openHistory' }));
+  document.getElementById('shareButton').addEventListener('click', () => vscode.postMessage({ type: 'share' }));
   qualityScore.addEventListener('click', () => vscode.postMessage({ type: 'openReview' }));
-  document.getElementById('outlineToggle').addEventListener('click', () => {
-    document.body.classList.toggle('outline-hidden');
-    rememberState();
-  });
-  document.getElementById('outlineClose').addEventListener('click', () => {
-    document.body.classList.add('outline-hidden');
-    rememberState();
-  });
   document.getElementById('focusToggle').addEventListener('click', () => {
     document.body.classList.toggle('focus-mode');
     rememberState();
