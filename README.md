@@ -37,6 +37,7 @@ Markdown is wonderfully portable, but long documents often force a choice betwee
 ## Highlights
 
 - **One document, three modes.** Code, Split and Visual stay synchronized through VS Code's native editing model.
+- **Feels native to VS Code.** A compact document toolbar leaves navigation, save state, history and review in VS Code's own Activity Bar, title bar and status bar.
 - **Source-safe Visual editing.** Each editable block writes back only to its own Markdown range; complex constructs stay protected with a one-click jump to Code.
 - **An actual document project.** A dedicated Activity Bar view provides files, folders, assets, templates, rename, Trash-based delete and full-project search.
 - **Project-aware links.** `Cmd/Ctrl+K` finds another Markdown file and its exact heading, then builds the correct portable relative link.
@@ -48,6 +49,7 @@ Markdown is wonderfully portable, but long documents often force a choice betwee
 - **Useful Markdown, not a toy subset.** Tables, task lists, footnotes, fenced code, front matter, GitHub alerts, links, images and `[TOC]` are supported.
 - **Paste images and keep writing.** Clipboard and dropped images are stored in `assets/`; the relative Markdown link is inserted automatically.
 - **Publishable output.** Export a portable HTML document with embedded KaTeX fonts, or use the print view to save a PDF.
+- **One working Share menu.** Export HTML, open a print-ready PDF workflow, or copy/open the document's GitHub link from a native VS Code picker.
 - **Long-form ergonomics.** Outline navigation, source-line jumps, synchronized scrolling, focus mode, word count and reading time.
 - **Local-first.** Documents never leave your workspace. Git, Auto Save, undo/redo and VS Code Live Share continue to work normally.
 
@@ -79,8 +81,9 @@ npm test
 | Create a named checkpoint | `Markdown Studio: Create Named Checkpoint` · `⌘⌥C` / `Ctrl+Alt+C` |
 | Review document quality | `Markdown Studio: Open Editorial Review` · `⌘⌥R` / `Ctrl+Alt+R` |
 | Compare or restore a version | **Document History** in the Markdown Studio Activity Bar |
-| Export portable HTML | `Markdown Studio: Export as HTML` |
-| Print or save PDF | Toolbar `⎙` · `Markdown Studio: Print / Save as PDF` |
+| Share or export | **Share** · choose HTML, PDF or GitHub |
+| Export portable HTML directly | `Markdown Studio: Export as HTML` |
+| Open the PDF workflow directly | `Markdown Studio: Print / Save as PDF` |
 
 Inside the visual editor, use `Cmd/Ctrl+Alt+1` for Code, `+2` for Split and `+3` for Visual. Standard `Cmd/Ctrl+B`, `Cmd/Ctrl+I`, `Cmd/Ctrl+K` and `Cmd/Ctrl+S` shortcuts are supported.
 
@@ -132,6 +135,7 @@ The extension deliberately uses a small, dependency-light architecture:
 - `src/extension.js` — VS Code commands, project/outline providers, custom editor, file synchronization and export.
 - `src/version-history.js` — private snapshots, named checkpoints, comparison and guarded restoration.
 - `src/project-links.js` / `src/section-reorder.js` — portable project links and source-preserving structural moves.
+- `src/share.js` — GitHub remote parsing and portable file-link construction for the native Share workflow.
 - `src/text-edit.js` — minimal VS Code workspace edits for clean undo and synchronization.
 - `src/document-intelligence.js` / `src/document-review.js` — testable writing analysis, link validation and VS Code diagnostics.
 - `media/markdown.js` — shared, XSS-safe Markdown renderer used by the webview and exporter.

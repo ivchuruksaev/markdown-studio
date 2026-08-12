@@ -10,6 +10,7 @@ const { VersionHistoryService, HISTORY_SCHEME } = require('./version-history');
 const { minimalTextEdit } = require('./text-edit');
 const projectLinks = require('./project-links');
 const { moveSection, moveSectionTo } = require('./section-reorder');
+const { githubFileUrl, parseGitHubRemote } = require('./share');
 const { initializeWebview } = require('./webview-lifecycle');
 
 const VISUAL_EDITOR_TYPE = 'petyaMarkdown.visualEditor';
@@ -207,7 +208,6 @@ function getWebviewHtml(webview, context, document, previewOnly) {
 </head>
 <body class="${previewOnly ? 'preview-only' : ''}" data-preview-only="${previewOnly ? 'true' : 'false'}">
   <header class="topbar">
-    <div class="brand" title="Petya Markdown Studio"><span class="brand-mark">P</span><span class="brand-name">MD Studio</span></div>
     <div class="mode-switch" role="group" aria-label="Editor mode">
       <button type="button" class="mode-button" data-mode="source" title="Markdown source">Code</button>
       <button type="button" class="mode-button" data-mode="split" title="Source and live preview">Split</button>
@@ -229,17 +229,11 @@ function getWebviewHtml(webview, context, document, previewOnly) {
       <button type="button" data-action="table" title="Table">▦</button>
     </div>
     <div class="topbar-spacer"></div>
-    <button type="button" class="icon-button" id="historyButton" title="Open document history" aria-label="Open document history">◷</button>
-    <button type="button" class="icon-button" id="outlineToggle" title="Toggle document outline" aria-label="Toggle outline">☰</button>
     <button type="button" class="icon-button" id="focusToggle" title="Focus mode" aria-label="Focus mode">⛶</button>
-    <button type="button" class="icon-button" id="printButton" title="Print or save as PDF" aria-label="Print">⎙</button>
-    <button type="button" class="primary-button" id="saveButton" title="Save document">Save</button>
+    <button type="button" class="share-button" id="shareButton" title="Share or export document">Share</button>
   </header>
   <div class="app-shell">
-    <aside class="outline-panel" id="outlinePanel">
-      <div class="outline-header"><span>Outline</span><button type="button" id="outlineClose" aria-label="Close outline">×</button></div>
-      <nav id="outline" aria-label="Document outline"></nav>
-    </aside>
+    <nav id="outline" aria-label="Document outline" hidden></nav>
     <main class="editor-workspace" id="workspace">
       <section class="source-pane" id="sourcePane" aria-label="Markdown source">
         <pre class="line-numbers" id="lineNumbers" aria-hidden="true">1</pre>
@@ -629,6 +623,10 @@ async function handleWebviewMessage(context, document, webview, message, readOnl
     case 'exportHtml':
       await exportDocument(document.uri);
       break;
+    case 'share':
+      mostRecentMarkdownUri = document.uri;
+      await vscode.commands.executeCommand('petyaMarkdown.share', document.uri);
+      break;
     case 'openHistory':
       mostRecentMarkdownUri = document.uri;
       await vscode.commands.executeCommand('petyaMarkdown.history.open');
@@ -973,6 +971,99 @@ async function insertSnippet(snippet) {
   await editor.insertSnippet(new vscode.SnippetString(snippet));
 }
 
+function changeTouchesDocument(change, uri) {
+  return [change?.uri, change?.originalUri, change?.renameUri]
+    .filter(Boolean)
+    .some((candidate) => candidate.toString() === uri.toString());
+}
+
+async function gitShareContext(document) {
+  const extension = vscode.extensions.getExtension('vscode.git');
+  if (!extension) return undefined;
+  const exports = extension.isActive ? extension.exports : await extension.activate();
+  const api = exports?.getAPI?.(1);
+  const repository = api?.getRepository?.(document.uri);
+  if (!repository) return undefined;
+  const remote = repository.state.remotes
+    .map((entry) => ({ entry, parsed: parseGitHubRemote(entry.pushUrl || entry.fetchUrl) }))
+    .find(({ parsed }) => parsed);
+  if (!remote) return { repository };
+  const revision = repository.state.HEAD?.name || repository.state.HEAD?.commit;
+  const relativePath = path.posix.relative(repository.rootUri.path, document.uri.path);
+  const changes = [
+    ...(repository.state.workingTreeChanges || []),
+    ...(repository.state.indexChanges || []),
+    ...(repository.state.mergeChanges || [])
+  ];
+  const unpublished = changes.some((change) => changeTouchesDocument(change, document.uri))
+    || !repository.state.HEAD?.upstream
+    || Number(repository.state.HEAD?.ahead || 0) > 0;
+  return {
+    repository,
+    unpublished,
+    url: githubFileUrl(remote.parsed, revision, relativePath)
+  };
+}
+
+async function openGitHubPublisher() {
+  const commands = await vscode.commands.getCommands(true);
+  const publisher = commands.includes('github.publish')
+    ? 'github.publish'
+    : commands.includes('git.publish') ? 'git.publish' : undefined;
+  if (publisher) await vscode.commands.executeCommand(publisher);
+  else await vscode.commands.executeCommand('workbench.view.scm');
+}
+
+async function shareOnGitHub(document) {
+  await document.save();
+  const context = await gitShareContext(document);
+  if (!context?.url) {
+    const action = await vscode.window.showQuickPick([
+      {
+        label: '$(github) Publish repository to GitHub',
+        description: 'Use the native VS Code GitHub publishing flow',
+        value: 'publish'
+      },
+      {
+        label: '$(source-control) Open Source Control',
+        description: 'Add or inspect a GitHub remote manually',
+        value: 'scm'
+      }
+    ], { placeHolder: 'This document is not in a repository with a GitHub remote' });
+    if (action?.value === 'publish') await openGitHubPublisher();
+    if (action?.value === 'scm') await vscode.commands.executeCommand('workbench.view.scm');
+    return;
+  }
+
+  const items = [];
+  if (context.unpublished) {
+    items.push({
+      label: '$(source-control) Commit and sync changes',
+      description: 'Recommended · the current file has unpublished changes',
+      value: 'scm'
+    });
+  }
+  items.push(
+    {
+      label: '$(copy) Copy GitHub link',
+      description: context.unpublished ? 'Links to the last pushed version' : 'Ready to share',
+      value: 'copy'
+    },
+    {
+      label: '$(github) Open on GitHub',
+      description: context.unpublished ? 'Opens the last pushed version' : 'Open the current document in a browser',
+      value: 'open'
+    }
+  );
+  const action = await vscode.window.showQuickPick(items, { placeHolder: 'Share this Markdown document on GitHub' });
+  if (action?.value === 'scm') await vscode.commands.executeCommand('workbench.view.scm');
+  if (action?.value === 'copy') {
+    await vscode.env.clipboard.writeText(context.url);
+    vscode.window.showInformationMessage('GitHub link copied to the clipboard.');
+  }
+  if (action?.value === 'open') await vscode.env.openExternal(vscode.Uri.parse(context.url));
+}
+
 function activate(context) {
   const projectProvider = new MarkdownProjectProvider();
   const outlineProvider = new MarkdownOutlineProvider();
@@ -987,6 +1078,23 @@ function activate(context) {
   );
 
   let cachedKatexCss;
+  const portableHtml = async (document) => {
+    const configuration = vscode.workspace.getConfiguration('petyaMarkdown', document.uri);
+    const rendered = markdown.renderMarkdown(document.getText(), {
+      typography: configuration.get('preview.typography', true),
+      lineBreaks: configuration.get('preview.lineBreaks', true),
+      sourceLines: configuration.get('export.includeSourceMap', false)
+    });
+    cachedKatexCss ||= inlineKatexCss(context);
+    return markdown.htmlDocument(document.getText(), {
+      title: path.basename(document.uri.fsPath, path.extname(document.uri.fsPath)),
+      language: vscode.env.language,
+      renderedHtml: renderExportMath(rendered.html),
+      extraCss: await cachedKatexCss,
+      sourceLines: configuration.get('export.includeSourceMap', false)
+    });
+  };
+
   const exportDocument = async (argument) => {
     const uri = currentMarkdownUri(argument);
     if (!uri) {
@@ -1001,24 +1109,56 @@ function activate(context) {
       saveLabel: 'Export HTML'
     });
     if (!destination) return;
-    const configuration = vscode.workspace.getConfiguration('petyaMarkdown', uri);
-    const rendered = markdown.renderMarkdown(document.getText(), {
-      typography: configuration.get('preview.typography', true),
-      lineBreaks: configuration.get('preview.lineBreaks', true),
-      sourceLines: configuration.get('export.includeSourceMap', false)
-    });
-    cachedKatexCss ||= inlineKatexCss(context);
-    const html = markdown.htmlDocument(document.getText(), {
-      title: path.basename(uri.fsPath, path.extname(uri.fsPath)),
-      language: vscode.env.language,
-      renderedHtml: renderExportMath(rendered.html),
-      extraCss: await cachedKatexCss,
-      sourceLines: configuration.get('export.includeSourceMap', false)
-    });
+    const html = await portableHtml(document);
     await vscode.workspace.fs.writeFile(destination, Buffer.from(html, 'utf8'));
     const action = await vscode.window.showInformationMessage(`Exported ${path.basename(destination.fsPath)}.`, 'Open in browser', 'Reveal');
     if (action === 'Open in browser') await vscode.env.openExternal(destination);
     if (action === 'Reveal') await vscode.commands.executeCommand('revealFileInOS', destination);
+  };
+
+  const openPrintReadyDocument = async (argument) => {
+    const uri = currentMarkdownUri(argument);
+    if (!uri) {
+      vscode.window.showInformationMessage('Open a Markdown document to create a PDF.');
+      return;
+    }
+    const document = await vscode.workspace.openTextDocument(uri);
+    const directory = vscode.Uri.joinPath(context.globalStorageUri, 'print-preview');
+    await vscode.workspace.fs.createDirectory(directory);
+    const safeName = path.basename(uri.fsPath, path.extname(uri.fsPath)).replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'document';
+    const identity = crypto.createHash('sha256').update(uri.toString()).digest('hex').slice(0, 8);
+    const destination = vscode.Uri.joinPath(directory, `${safeName}-${identity}.html`);
+    await vscode.workspace.fs.writeFile(destination, Buffer.from(await portableHtml(document), 'utf8'));
+    await vscode.env.openExternal(destination);
+    vscode.window.showInformationMessage('Print-ready document opened in your browser. Choose Print → Save as PDF.');
+  };
+
+  const shareDocument = async (argument) => {
+    const uri = currentMarkdownUri(argument);
+    if (!uri) {
+      vscode.window.showInformationMessage('Open a Markdown document to share it.');
+      return;
+    }
+    const action = await vscode.window.showQuickPick([
+      {
+        label: '$(file-code) Export HTML',
+        description: 'Create a portable standalone HTML file',
+        value: 'html'
+      },
+      {
+        label: '$(file-pdf) Save as PDF',
+        description: 'Open a print-ready copy in your browser',
+        value: 'pdf'
+      },
+      {
+        label: '$(github) Share on GitHub',
+        description: 'Copy or open the repository link, or publish the repository',
+        value: 'github'
+      }
+    ], { placeHolder: 'Share or export this Markdown document' });
+    if (action?.value === 'html') await exportDocument(uri);
+    if (action?.value === 'pdf') await openPrintReadyDocument(uri);
+    if (action?.value === 'github') await shareOnGitHub(await vscode.workspace.openTextDocument(uri));
   };
 
   const previewManager = new PreviewManager(context, outlineProvider, reviewService, historyService, exportDocument);
@@ -1048,11 +1188,8 @@ function activate(context) {
     await vscode.commands.executeCommand('vscode.openWith', uri, 'default');
   });
   command('petyaMarkdown.exportHtml', exportDocument);
-  command('petyaMarkdown.printDocument', async (argument) => {
-    const uri = currentMarkdownUri(argument);
-    if (!uri) return vscode.window.showInformationMessage('Open a Markdown document first.');
-    await previewManager.print(uri);
-  });
+  command('petyaMarkdown.printDocument', openPrintReadyDocument);
+  command('petyaMarkdown.share', shareDocument);
   command('petyaMarkdown.createDocument', (item) => createDocument(item, projectProvider));
   command('petyaMarkdown.createFolder', (item) => createFolder(item, projectProvider));
   command('petyaMarkdown.renameItem', (item) => renameItem(item, projectProvider));

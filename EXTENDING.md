@@ -28,6 +28,7 @@ Open the repository in VS Code, press `F5`, open `examples/welcome.md` in the Ex
 | Project link behavior | `src/project-links.js` | `pickProjectLink()` and link tests |
 | Table operation | `media/table-tools.js` | Table toolbar wiring and `tests/table-tools.test.js` |
 | Outline structural action | `src/section-reorder.js` | Outline UI, command contributions and reorder tests |
+| Share/export destination | `petyaMarkdown.share` in `src/extension.js` | URL helpers in `src/share.js` and Share tests |
 | Editorial rule | `analyzeDocument()` in `src/document-intelligence.js` | `tests/document-intelligence.test.js` |
 | File-aware review rule | `DocumentReviewService.analyze()` in `src/document-review.js` | Diagnostics tests or manual URI checks |
 | Document template | `templateContents()` and `createDocument()` in `src/extension.js` | README or screenshot if user-facing |
@@ -64,6 +65,7 @@ The main files are:
 - `src/text-edit.js` — smallest possible `WorkspaceEdit` calculation shared by document replacements.
 - `src/project-links.js` — portable relative links and heading-target construction.
 - `src/section-reorder.js` — pure source-preserving section parsing and movement.
+- `src/share.js` — pure GitHub remote parsing and repository file-link construction.
 - `media/block-editing.js` — safe Visual block classification, source ranges and EOL preservation.
 - `media/table-tools.js` — immutable table models and Markdown serialization.
 - `media/editor.css` — editor layout, document styling, responsive behavior and print styles.

@@ -24,7 +24,6 @@
 </head>
 <body data-preview-only="false">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">P</span><span class="brand-name">MD Studio</span></div>
     <div class="mode-switch" role="group" aria-label="Editor mode">
       <button type="button" class="mode-button" data-mode="source">Code</button>
       <button type="button" class="mode-button" data-mode="split">Split</button>
@@ -39,12 +38,11 @@
       <button type="button" data-action="math">∑</button><button type="button" data-action="table">▦</button>
     </div>
     <div class="topbar-spacer"></div>
-    <button type="button" class="icon-button" id="historyButton">◷</button>
-    <button type="button" class="icon-button" id="outlineToggle">☰</button><button type="button" class="icon-button" id="focusToggle">⛶</button>
-    <button type="button" class="icon-button" id="printButton">⎙</button><button type="button" class="primary-button" id="saveButton">Save</button>
+    <button type="button" class="icon-button" id="focusToggle">⛶</button>
+    <button type="button" class="share-button" id="shareButton">Share</button>
   </header>
   <div class="app-shell">
-    <aside class="outline-panel" id="outlinePanel"><div class="outline-header"><span>Outline</span><button type="button" id="outlineClose">×</button></div><nav id="outline"></nav></aside>
+    <nav id="outline" hidden></nav>
     <main class="editor-workspace" id="workspace">
       <section class="source-pane" id="sourcePane"><pre class="line-numbers" id="lineNumbers">1</pre><textarea id="sourceEditor" aria-label="Markdown source editor"></textarea></section>
       <div class="splitter" id="splitter"></div>
@@ -71,6 +69,7 @@
       setState: (state) => { window.__editorState = state; },
       postMessage: (message) => {
         window.__editorMessages.push(message);
+        document.body.dataset.lastMessage = message.type;
         if (message.type === 'ready') {
           setTimeout(() => window.postMessage({
             type: 'document',

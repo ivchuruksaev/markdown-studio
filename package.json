@@ -2,7 +2,7 @@
   "name": "petya-markdown-studio",
   "displayName": "Petya Markdown Studio",
   "description": "A versioned Code, Split and Visual writing studio with live preview, editorial review and export for Markdown in VS Code.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "petya-tools",
   "license": "MIT",
   "homepage": "https://ivchuruksaev.github.io/petya-markdown-studio/",
@@ -60,7 +60,7 @@
   ],
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/extension.js && node --check src/document-intelligence.js && node --check src/document-review.js && node --check src/version-history.js && node --check src/text-edit.js && node --check src/project-links.js && node --check src/section-reorder.js && node --check src/webview-lifecycle.js && node --check media/markdown.js && node --check media/block-editing.js && node --check media/table-tools.js && node --check media/editor.js",
+    "check": "node --check src/extension.js && node --check src/document-intelligence.js && node --check src/document-review.js && node --check src/version-history.js && node --check src/text-edit.js && node --check src/project-links.js && node --check src/section-reorder.js && node --check src/share.js && node --check src/webview-lifecycle.js && node --check media/markdown.js && node --check media/block-editing.js && node --check media/table-tools.js && node --check media/editor.js",
     "package": "npx @vscode/vsce package --no-dependencies"
   },
   "contributes": {
@@ -93,6 +93,12 @@
         "command": "petyaMarkdown.printDocument",
         "title": "Markdown Studio: Print / Save as PDF",
         "category": "Petya Markdown"
+      },
+      {
+        "command": "petyaMarkdown.share",
+        "title": "Markdown Studio: Share or Export",
+        "category": "Petya Markdown",
+        "icon": "$(share)"
       },
       {
         "command": "petyaMarkdown.createDocument",
@@ -267,7 +273,7 @@
           "group": "navigation@11"
         },
         {
-          "command": "petyaMarkdown.exportHtml",
+          "command": "petyaMarkdown.share",
           "when": "resourceLangId == markdown",
           "group": "navigation@20"
         },

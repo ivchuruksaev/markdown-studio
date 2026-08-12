@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-08-12
+
+- Replaced the nested application chrome with a compact VS Code-native document toolbar.
+- Removed the duplicate in-editor Outline, Save controls and status bar; the extension now relies on the corresponding native VS Code surfaces.
+- Rebuilt **Share** as a native Quick Pick with portable HTML export, a reliable browser PDF workflow and GitHub link/publish actions.
+
 ## 0.3.0 — 2026-08-11
 
 - Fixed an intermittent empty editor caused by the webview `ready` message arriving before its listener was installed.
