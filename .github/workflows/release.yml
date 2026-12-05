@@ -30,7 +30,9 @@ jobs:
           npm test
 
       - name: Build VSIX
-        run: npx --yes @vscode/vsce package --no-dependencies
+        run: |
+          version=$(node -p "require('./package.json').version")
+          npx --yes @vscode/vsce package --no-dependencies --out "markdown-studio-$version.vsix"
 
       - name: Publish GitHub release
         if: github.ref_type == 'tag'
