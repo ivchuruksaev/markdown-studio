@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 — 2026-12-05
+
+- Updated the product name to Markdown Studio across VS Code, documentation, and GitHub.
+- Preserved the extension ID, command IDs, settings, and local history so existing installations can upgrade.
+
 ## 0.3.1 — 2026-08-12
 
 - Replaced the nested application chrome with a compact VS Code-native document toolbar.

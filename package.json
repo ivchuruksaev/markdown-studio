@@ -2,7 +2,7 @@
   "name": "petya-markdown-studio",
   "displayName": "Markdown Studio",
   "description": "A versioned Code, Split and Visual writing studio with live preview, editorial review and export for Markdown in VS Code.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "petya-tools",
   "license": "MIT",
   "homepage": "https://ivchuruksaev.github.io/markdown-studio/",
