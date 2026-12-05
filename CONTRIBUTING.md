@@ -1,8 +1,8 @@
-# Contributing to Petya Markdown Studio
+# Contributing to Markdown Studio
 
 Thanks for helping build a calmer Markdown workspace for VS Code.
 
-Before designing a feature, read [Extending Petya Markdown Studio](EXTENDING.md) or its [Russian version](EXTENDING.ru.md). It maps commands, toolbar actions, syntax, review rules, templates, settings, views, webview messages and version-history changes to the correct files.
+Before designing a feature, read [Extending Markdown Studio](EXTENDING.md) or its [Russian version](EXTENDING.ru.md). It maps commands, toolbar actions, syntax, review rules, templates, settings, views, webview messages and version-history changes to the correct files.
 
 ## Local development
 

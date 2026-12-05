@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../media/katex/katex.min.css">
   <link rel="stylesheet" href="../media/editor.css">
-  <title>Petya Markdown Studio UI harness</title>
+  <title>Markdown Studio UI harness</title>
   <style>
     :root {
       --vscode-editor-background: #f8f9fb;
@@ -78,7 +78,7 @@
             baseUri: `${location.origin}/examples/`,
             options: { typography: true, lineBreaks: true, debounce: 80 },
             review: { score: 92, issues: 3, openTasks: 1 },
-            text: `---\ntitle: Petya Markdown Studio\nstatus: Ready\n---\n\n# A calm place for Markdown\n\n> [!NOTE]\n> Code when you need precision. Edit visually when you want flow.\n\n## One document, three modes\n\nPetya keeps **source**, preview and visual editing in sync. Inline math $E = mc^2$ works offline.\n\n$$\n\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}\n$$\n\n| Workflow | Status |\n| :--- | ---: |\n| Live preview | Ready |\n| Visual editing | Ready |\n\n- [x] Write\n- [x] Preview\n- [ ] Publish\n\n## Focus on the document\n\nUse the outline to move through long documents and export a portable HTML file when it is ready.\n`
+            text: `---\ntitle: Markdown Studio\nstatus: Ready\n---\n\n# A calm place for Markdown\n\n> [!NOTE]\n> Code when you need precision. Edit visually when you want flow.\n\n## One document, three modes\n\nMarkdown Studio keeps **source**, preview and visual editing in sync. Inline math $E = mc^2$ works offline.\n\n$$\n\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}\n$$\n\n| Workflow | Status |\n| :--- | ---: |\n| Live preview | Ready |\n| Visual editing | Ready |\n\n- [x] Write\n- [x] Preview\n- [ ] Publish\n\n## Focus on the document\n\nUse the outline to move through long documents and export a portable HTML file when it is ready.\n`
           }, '*'), 20);
         } else if (message.type === 'requestTable') {
           setTimeout(() => window.postMessage({

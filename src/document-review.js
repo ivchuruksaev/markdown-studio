@@ -97,7 +97,7 @@ class DocumentReviewService {
     if (!isMarkdownDocument(document)) return;
     this.document = document;
     this.review = undefined;
-    this.update(document).catch((error) => console.error('Petya Markdown review failed:', error));
+    this.update(document).catch((error) => console.error('Markdown Studio review failed:', error));
   }
 
   async analyze(document) {
@@ -167,7 +167,7 @@ class DocumentReviewService {
       const start = Math.min(line.firstNonWhitespaceCharacterIndex, line.text.length);
       const range = new vscode.Range(lineNumber, start, lineNumber, Math.max(start, line.text.length));
       const diagnostic = new vscode.Diagnostic(range, issue.message, severity[issue.severity] ?? vscode.DiagnosticSeverity.Information);
-      diagnostic.source = 'Petya Review';
+      diagnostic.source = 'Markdown Studio Review';
       diagnostic.code = issue.code;
       return diagnostic;
     });
@@ -175,7 +175,7 @@ class DocumentReviewService {
   }
 
   refresh() {
-    if (this.document) this.update(this.document).catch((error) => console.error('Petya Markdown review failed:', error));
+    if (this.document) this.update(this.document).catch((error) => console.error('Markdown Studio review failed:', error));
     else this.changeEmitter.fire(undefined);
   }
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-Petya Markdown Studio 0.2 extends the local-first editing foundation with private version history and an editorial review loop. Priorities may change as real documents expose better opportunities.
+Markdown Studio 0.2 extends the local-first editing foundation with private version history and an editorial review loop. Priorities may change as real documents expose better opportunities.
 
 ## Now — reliable authoring
 
@@ -30,4 +30,4 @@ Petya Markdown Studio 0.2 extends the local-first editing foundation with privat
 - reusable project templates
 - extension points for citation managers and static-site generators
 
-Feature requests are welcome through [GitHub Issues](https://github.com/ivchuruksaev/petya-markdown-studio/issues/new/choose).
+Feature requests are welcome through [GitHub Issues](https://github.com/ivchuruksaev/markdown-studio/issues/new/choose).

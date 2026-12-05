@@ -1,6 +1,6 @@
-# Как расширять Petya Markdown Studio
+# Как расширять Markdown Studio
 
-Petya Markdown Studio специально сделан компактным и почти без зависимостей. Небольшую личную команду можно добавить в один файл, а крупную функцию — аккуратно провести через расширение VS Code, webview и Markdown-рендерер без внедрения тяжёлого фреймворка.
+Markdown Studio специально сделан компактным и почти без зависимостей. Небольшую личную команду можно добавить в один файл, а крупную функцию — аккуратно провести через расширение VS Code, webview и Markdown-рендерер без внедрения тяжёлого фреймворка.
 
 Ниже описано, куда добавлять разные возможности, как данные проходят через редактор и какие проверки сохраняют Markdown переносимым. Английская версия находится в [EXTENDING.md](EXTENDING.md).
 
@@ -9,8 +9,8 @@ Petya Markdown Studio специально сделан компактным и 
 Понадобятся Node.js 20 или новее и VS Code 1.90 или новее.
 
 ```bash
-git clone https://github.com/ivchuruksaev/petya-markdown-studio.git
-cd petya-markdown-studio
+git clone https://github.com/ivchuruksaev/markdown-studio.git
+cd markdown-studio
 npm run check
 npm test
 ```
@@ -80,7 +80,7 @@ media/editor.js  ←→  media/markdown.js
 {
   "command": "petyaMarkdown.insertCallout",
   "title": "Insert Callout",
-  "category": "Petya Markdown"
+  "category": "Markdown Studio"
 }
 ```
 
@@ -166,7 +166,7 @@ proposal: `# Предложение\n\n## Проблема\n\n## Решение\
 { label: 'Proposal', value: 'proposal', description: 'Problem, options and decision' }
 ```
 
-Используйте обычный Markdown, явно обозначайте места для заполнения и делайте созданный файл полезным даже вне Petya Markdown Studio.
+Используйте обычный Markdown, явно обозначайте места для заполнения и делайте созданный файл полезным даже вне Markdown Studio.
 
 ## Рецепт: новая настройка
 

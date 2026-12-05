@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/repository-hero.png" alt="Petya Markdown Studio — Code, Split and Visual Markdown editing inside VS Code" width="100%">
+  <img src="docs/assets/repository-hero.png" alt="Markdown Studio — Code, Split and Visual Markdown editing inside VS Code" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/ivchuruksaev/petya-markdown-studio/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ivchuruksaev/petya-markdown-studio/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/ivchuruksaev/petya-markdown-studio/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ivchuruksaev/petya-markdown-studio?color=526ee8"></a>
-  <a href="https://ivchuruksaev.github.io/petya-markdown-studio/"><img alt="GitHub Pages" src="https://img.shields.io/badge/live-product_page-111827?logo=github"></a>
+  <a href="https://github.com/ivchuruksaev/markdown-studio/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ivchuruksaev/markdown-studio/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/ivchuruksaev/markdown-studio/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ivchuruksaev/markdown-studio?color=526ee8"></a>
+  <a href="https://ivchuruksaev.github.io/markdown-studio/"><img alt="GitHub Pages" src="https://img.shields.io/badge/live-product_page-111827?logo=github"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-2f855a"></a>
 </p>
 
@@ -15,18 +15,18 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ivchuruksaev/petya-markdown-studio/releases/latest"><strong>Download the latest VSIX</strong></a>
+  <a href="https://github.com/ivchuruksaev/markdown-studio/releases/latest"><strong>Download the latest VSIX</strong></a>
   ·
-  <a href="https://ivchuruksaev.github.io/petya-markdown-studio/">Explore the product page</a>
+  <a href="https://ivchuruksaev.github.io/markdown-studio/">Explore the product page</a>
   ·
   <a href="EXTENDING.md">Build your own features</a>
   ·
   <a href="#русский-быстрый-старт">Русский быстрый старт</a>
 </p>
 
-## Why Petya Markdown Studio?
+## Why Markdown Studio?
 
-Markdown is wonderfully portable, but long documents often force a choice between source-level control and a comfortable writing surface. Petya keeps both. The same VS Code `TextDocument` powers every view, so switching modes never creates a second copy or a hidden cloud document.
+Markdown is wonderfully portable, but long documents often force a choice between source-level control and a comfortable writing surface. Markdown Studio keeps both. The same VS Code `TextDocument` powers every view, so switching modes never creates a second copy or a hidden cloud document.
 
 | Mode | Best for | What you get |
 | --- | --- | --- |
@@ -55,15 +55,15 @@ Markdown is wonderfully portable, but long documents often force a choice betwee
 
 ## Install
 
-1. Download `petya-markdown-studio-*.vsix` from the [latest release](https://github.com/ivchuruksaev/petya-markdown-studio/releases/latest).
+1. Download the `.vsix` file from the [latest release](https://github.com/ivchuruksaev/markdown-studio/releases/latest).
 2. In VS Code, run **Extensions: Install from VSIX…**.
 3. Open a Markdown document and run **Markdown Studio: Open Visual Editor**.
 
 For development, clone the repository, open it in VS Code and press `F5`. The extension has no runtime install or build step.
 
 ```bash
-git clone https://github.com/ivchuruksaev/petya-markdown-studio.git
-cd petya-markdown-studio
+git clone https://github.com/ivchuruksaev/markdown-studio.git
+cd markdown-studio
 npm test
 ```
 
@@ -148,18 +148,18 @@ Raw HTML is escaped, active URL schemes are blocked and pasted images are valida
 
 ## Make it yours
 
-Petya Markdown Studio is designed to be extended without a framework or runtime dependency tree. The developer guide maps every extension point and includes working recipes for commands, toolbar actions, Markdown syntax, review rules, templates, settings, Activity Bar views, webview messages and version-history changes.
+Markdown Studio is designed to be extended without a framework or runtime dependency tree. The developer guide maps every extension point and includes working recipes for commands, toolbar actions, Markdown syntax, review rules, templates, settings, Activity Bar views, webview messages and version-history changes.
 
-- [Extending Petya Markdown Studio — English](EXTENDING.md)
-- [Как расширять Petya Markdown Studio — русский](EXTENDING.ru.md)
+- [Extending Markdown Studio — English](EXTENDING.md)
+- [Как расширять Markdown Studio — русский](EXTENDING.ru.md)
 
 Each recipe includes the files to change, the safety boundaries to keep and the tests to run before installing a personal `.vsix` or opening a pull request.
 
 ## Русский быстрый старт
 
-Petya Markdown Studio превращает VS Code в удобную среду для больших Markdown-документов: слева можно работать с исходником, справа видеть результат, а в режиме **Visual** — редактировать уже оформленный документ.
+Markdown Studio превращает VS Code в удобную среду для больших Markdown-документов: слева можно работать с исходником, справа видеть результат, а в режиме **Visual** — редактировать уже оформленный документ.
 
-1. Скачайте `.vsix` из [последнего релиза](https://github.com/ivchuruksaev/petya-markdown-studio/releases/latest).
+1. Скачайте `.vsix` из [последнего релиза](https://github.com/ivchuruksaev/markdown-studio/releases/latest).
 2. В VS Code выберите **Extensions: Install from VSIX…**.
 3. Откройте `.md`-файл и выполните **Markdown Studio: Open Visual Editor**.
 
@@ -171,4 +171,4 @@ Feature ideas and focused pull requests are welcome. Start with the [extension g
 
 ## License
 
-Petya Markdown Studio is released under the [MIT License](LICENSE). Bundled KaTeX retains its own MIT notice in [`media/katex/LICENSE`](media/katex/LICENSE).
+Markdown Studio is released under the [MIT License](LICENSE). Bundled KaTeX retains its own MIT notice in [`media/katex/LICENSE`](media/katex/LICENSE).

@@ -1,5 +1,5 @@
 name: Bug report
-description: Tell us about a reproducible problem in Petya Markdown Studio.
+description: Tell us about a reproducible problem in Markdown Studio.
 title: "[Bug]: "
 labels: [bug, triage]
 body:

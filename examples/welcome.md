@@ -1,10 +1,10 @@
 ---
-title: Petya Markdown Studio
-author: Petya Tools
+title: Markdown Studio
+author: Markdown Studio
 status: Ready
 ---
 
-# Добро пожаловать в Petya Markdown Studio
+# Добро пожаловать в Markdown Studio
 
 > [!NOTE]
 > Этот документ демонстрирует возможности редактора. Откройте его командой **Markdown Studio: Open Visual Editor** или запустите live preview сочетанием `⌘⌥P`.

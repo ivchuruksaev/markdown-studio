@@ -1,6 +1,6 @@
-# Extending Petya Markdown Studio
+# Extending Markdown Studio
 
-Petya Markdown Studio is intentionally small and dependency-light. You can add a personal command in one file, or grow a feature across the VS Code extension host, webview and Markdown renderer without introducing a framework.
+Markdown Studio is intentionally small and dependency-light. You can add a personal command in one file, or grow a feature across the VS Code extension host, webview and Markdown renderer without introducing a framework.
 
 This guide explains where each kind of feature belongs, how data moves through the editor and which checks keep Markdown portable. For the Russian version, see [EXTENDING.ru.md](EXTENDING.ru.md).
 
@@ -9,8 +9,8 @@ This guide explains where each kind of feature belongs, how data moves through t
 You need Node.js 20 or newer and VS Code 1.90 or newer.
 
 ```bash
-git clone https://github.com/ivchuruksaev/petya-markdown-studio.git
-cd petya-markdown-studio
+git clone https://github.com/ivchuruksaev/markdown-studio.git
+cd markdown-studio
 npm run check
 npm test
 ```
@@ -80,7 +80,7 @@ First declare the command in `contributes.commands` in `package.json`:
 {
   "command": "petyaMarkdown.insertCallout",
   "title": "Insert Callout",
-  "category": "Petya Markdown"
+  "category": "Markdown Studio"
 }
 ```
 
@@ -166,7 +166,7 @@ proposal: `# Proposal\n\n## Problem\n\n## Decision\n`
 { label: 'Proposal', value: 'proposal', description: 'Problem, options and decision' }
 ```
 
-Use plain Markdown, keep placeholders obvious and make the generated file useful outside Petya Markdown Studio.
+Use plain Markdown, keep placeholders obvious and make the generated file useful outside Markdown Studio.
 
 ## Recipe: add a setting
 

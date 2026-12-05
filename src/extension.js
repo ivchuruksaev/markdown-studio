@@ -1243,7 +1243,7 @@ function activate(context) {
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 80);
   status.command = 'petyaMarkdown.openStudio';
   status.text = '$(open-preview) MD Studio';
-  status.tooltip = 'Open Petya Markdown live preview';
+  status.tooltip = 'Open Markdown Studio live preview';
   context.subscriptions.push(status);
 
   const updateActiveDocument = (editor) => {
@@ -1266,7 +1266,7 @@ function activate(context) {
       if (!isMarkdownDocument(event.document)) return;
       clearTimeout(reviewTimer);
       reviewTimer = setTimeout(() => {
-        reviewService.update(event.document).catch((error) => console.error('Petya Markdown review failed:', error));
+        reviewService.update(event.document).catch((error) => console.error('Markdown Studio review failed:', error));
       }, 320);
     }),
     vscode.workspace.onDidSaveTextDocument(async (document) => {
@@ -1275,7 +1275,7 @@ function activate(context) {
       try {
         await historyService.record(document, { kind: 'auto', label: 'Saved' });
       } catch (error) {
-        console.error('Petya Markdown history snapshot failed:', error);
+        console.error('Markdown Studio history snapshot failed:', error);
       }
       await reviewService.update(document);
     }),

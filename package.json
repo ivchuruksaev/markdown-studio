@@ -1,17 +1,17 @@
 {
   "name": "petya-markdown-studio",
-  "displayName": "Petya Markdown Studio",
+  "displayName": "Markdown Studio",
   "description": "A versioned Code, Split and Visual writing studio with live preview, editorial review and export for Markdown in VS Code.",
   "version": "0.3.1",
   "publisher": "petya-tools",
   "license": "MIT",
-  "homepage": "https://ivchuruksaev.github.io/petya-markdown-studio/",
+  "homepage": "https://ivchuruksaev.github.io/markdown-studio/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ivchuruksaev/petya-markdown-studio.git"
+    "url": "https://github.com/ivchuruksaev/markdown-studio.git"
   },
   "bugs": {
-    "url": "https://github.com/ivchuruksaev/petya-markdown-studio/issues"
+    "url": "https://github.com/ivchuruksaev/markdown-studio/issues"
   },
   "qna": "marketplace",
   "icon": "media/extension-icon.png",
@@ -68,147 +68,147 @@
       {
         "command": "petyaMarkdown.openStudio",
         "title": "Markdown Studio: Open Live Preview",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(open-preview)"
       },
       {
         "command": "petyaMarkdown.openVisual",
         "title": "Markdown Studio: Open Visual Editor",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(preview)"
       },
       {
         "command": "petyaMarkdown.openSource",
         "title": "Markdown Studio: Open Source Editor",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(code)"
       },
       {
         "command": "petyaMarkdown.exportHtml",
         "title": "Markdown Studio: Export as HTML",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(export)"
       },
       {
         "command": "petyaMarkdown.printDocument",
         "title": "Markdown Studio: Print / Save as PDF",
-        "category": "Petya Markdown"
+        "category": "Markdown Studio"
       },
       {
         "command": "petyaMarkdown.share",
         "title": "Markdown Studio: Share or Export",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(share)"
       },
       {
         "command": "petyaMarkdown.createDocument",
         "title": "New Markdown Document",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(new-file)"
       },
       {
         "command": "petyaMarkdown.createFolder",
         "title": "New Folder",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(new-folder)"
       },
       {
         "command": "petyaMarkdown.renameItem",
         "title": "Rename",
-        "category": "Petya Markdown"
+        "category": "Markdown Studio"
       },
       {
         "command": "petyaMarkdown.deleteItem",
         "title": "Move to Trash",
-        "category": "Petya Markdown"
+        "category": "Markdown Studio"
       },
       {
         "command": "petyaMarkdown.refreshProject",
         "title": "Refresh Markdown Project",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(refresh)"
       },
       {
         "command": "petyaMarkdown.searchProject",
         "title": "Search Markdown Project",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(search)"
       },
       {
         "command": "petyaMarkdown.insertTable",
         "title": "Insert Markdown Table",
-        "category": "Petya Markdown"
+        "category": "Markdown Studio"
       },
       {
         "command": "petyaMarkdown.insertEquation",
         "title": "Insert Math Equation",
-        "category": "Petya Markdown"
+        "category": "Markdown Studio"
       },
       {
         "command": "petyaMarkdown.outline.moveUp",
         "title": "Move Section Up",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(arrow-up)"
       },
       {
         "command": "petyaMarkdown.outline.moveDown",
         "title": "Move Section Down",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(arrow-down)"
       },
       {
         "command": "petyaMarkdown.history.open",
         "title": "Open Document History",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(history)"
       },
       {
         "command": "petyaMarkdown.history.createCheckpoint",
         "title": "Create Named Checkpoint",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(bookmark)"
       },
       {
         "command": "petyaMarkdown.history.compare",
         "title": "Compare Snapshot with Current",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(diff)"
       },
       {
         "command": "petyaMarkdown.history.openSnapshot",
         "title": "Open Read-only Snapshot",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(go-to-file)"
       },
       {
         "command": "petyaMarkdown.history.restore",
         "title": "Restore This Snapshot",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(discard)"
       },
       {
         "command": "petyaMarkdown.history.refresh",
         "title": "Refresh Document History",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(refresh)"
       },
       {
         "command": "petyaMarkdown.review.open",
         "title": "Open Editorial Review",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(checklist)"
       },
       {
         "command": "petyaMarkdown.review.refresh",
         "title": "Refresh Editorial Review",
-        "category": "Petya Markdown",
+        "category": "Markdown Studio",
         "icon": "$(refresh)"
       }
     ],
     "customEditors": [
       {
         "viewType": "petyaMarkdown.visualEditor",
-        "displayName": "Petya Visual Markdown",
+        "displayName": "Markdown Studio: Visual Editor",
         "selector": [
           {
             "filenamePattern": "*.md"
@@ -416,7 +416,7 @@
       }
     ],
     "configuration": {
-      "title": "Petya Markdown Studio",
+      "title": "Markdown Studio",
       "properties": {
         "petyaMarkdown.preview.typography": {
           "type": "boolean",
